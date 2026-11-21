@@ -1,2 +1,2 @@
-import Dashboard from "@/components/dashboard";
-export default function Home() { return <Dashboard/>; }
+import Journey from "@/components/journey";
+export default function Home(){return <Journey/>;}
