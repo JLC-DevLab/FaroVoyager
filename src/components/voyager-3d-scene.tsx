@@ -2,7 +2,7 @@
 import {useEffect,useRef,useState} from "react";
 import * as THREE from "three";
 
-type Props={className?:string;interactive?:boolean;progress?:number|null};
+type Props={className?:string;interactive?:boolean;progress?:number|null;act?:number};
 const gold=0xc6a66e,steel=0x9aafc2;
 function beam(a:THREE.Vector3,b:THREE.Vector3,r:number,material:THREE.Material){
  const d=new THREE.Vector3().subVectors(b,a),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),8),material);
@@ -63,9 +63,10 @@ function stars(count:number,range:number,opacity:number){
  const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(values,3));
  return new THREE.Points(geo,new THREE.PointsMaterial({color:0xcbdcff,size:.09,transparent:true,opacity,sizeAttenuation:true,depthWrite:false}));
 }
-export default function Voyager3DScene({className="",interactive=false,progress=null}:Props){
- const mount=useRef<HTMLDivElement|null>(null);const progressRef=useRef(progress);const [failed,setFailed]=useState(false);
+export default function Voyager3DScene({className="",interactive=false,progress=null,act=2}:Props){
+ const mount=useRef<HTMLDivElement|null>(null);const progressRef=useRef(progress);const actRef=useRef(act);const [failed,setFailed]=useState(false);
  useEffect(()=>{progressRef.current=progress;},[progress]);
+ useEffect(()=>{actRef.current=act;},[act]);
  useEffect(()=>{
   const host=mount.current;if(!host)return;
   let renderer:THREE.WebGLRenderer;let disposed=false;let raf=0;
@@ -79,8 +80,8 @@ export default function Voyager3DScene({className="",interactive=false,progress=
   const lowPower=window.innerWidth<650;
   scene.add(stars(lowPower?680:1450,240,.88));scene.add(stars(lowPower?240:480,110,.4));
   const earthMaterial=new THREE.MeshStandardMaterial({color:0x185e9a,metalness:.05,roughness:.77,emissive:0x051324,emissiveIntensity:.3});
-  const earth=new THREE.Mesh(new THREE.SphereGeometry(6,64,48),earthMaterial);earth.position.set(-15.8,-8,-25);scene.add(earth);
-  const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(6.2,36,24),new THREE.MeshBasicMaterial({color:0x268bcb,transparent:true,opacity:.075,side:THREE.BackSide}));atmosphere.position.copy(earth.position);scene.add(atmosphere);
+  const earth=new THREE.Mesh(new THREE.SphereGeometry(3.3,64,48),earthMaterial);earth.position.set(-7.5,-1.7,-12);scene.add(earth);
+  const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(3.43,36,24),new THREE.MeshBasicMaterial({color:0x268bcb,transparent:true,opacity:.075,side:THREE.BackSide}));atmosphere.position.copy(earth.position);scene.add(atmosphere);
   const sunlight=new THREE.DirectionalLight(0xe2f2ff,4.2);sunlight.position.set(-4,8,9);scene.add(sunlight);
   const bounce=new THREE.DirectionalLight(0xffbb6e,2.0);bounce.position.set(5,-3,-5);scene.add(bounce);
   scene.add(new THREE.AmbientLight(0x7b95be,.58));
@@ -97,6 +98,9 @@ export default function Voyager3DScene({className="",interactive=false,progress=
   const onUp=()=>{pointerDown=false;};
   host.addEventListener("pointerdown",onDown);host.addEventListener("pointermove",onMove);host.addEventListener("pointerup",onUp);host.addEventListener("pointercancel",onUp);
   const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;const clock=new THREE.Clock();
+  const positions=[new THREE.Vector3(-5,-.1,12),new THREE.Vector3(-2,.2,25),new THREE.Vector3(1.1,.1,11),new THREE.Vector3(-.9,.1,17)];
+  const foci=[new THREE.Vector3(-7.5,-1.7,-12),new THREE.Vector3(-1,-.4,-3),new THREE.Vector3(.8,0,0),new THREE.Vector3(-.5,0,-2)];
+  const aim=new THREE.Vector3(.2,0,0);
   const frame=()=>{
    if(disposed)return;
    const t=clock.getElapsedTime();
@@ -104,9 +108,11 @@ export default function Voyager3DScene({className="",interactive=false,progress=
    voyager.rotation.x=-.20+dragY+(reduced?0:Math.sin(t*.13)*.025);
    voyager.position.y=-.2+(reduced?0:Math.sin(t*.25)*.075)+(interactive?0:pageScroll*.75);
    voyager.position.x=1.3+(interactive?0:pageScroll*1.8);
-   camera.position.z=16+(interactive?0:pageScroll*7);
-   camera.position.y=.15+(interactive?0:pageScroll*1.5);
-   camera.lookAt(.2,0,0);
+   const index=Math.max(0,Math.min(3,Math.floor(actRef.current)));
+   const speed=reduced?.18:.035;
+   camera.position.lerp(positions[index],speed);
+   aim.lerp(foci[index],speed);
+   camera.lookAt(aim);
    earth.rotation.y=reduced?0:t*.001;
    progressOrb.visible=progressRef.current!==null;
    if(progressRef.current!==null){progressOrb.position.set(-7+Math.max(0,Math.min(1,progressRef.current))*8,.9,1.8);}
