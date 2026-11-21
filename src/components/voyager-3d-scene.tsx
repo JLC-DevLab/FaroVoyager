@@ -3,7 +3,7 @@ import {useEffect,useRef,useState} from "react";
 import * as THREE from "three";
 
 type Props={className?:string;interactive?:boolean;progress?:number|null;act?:number};
-const gold=0xc6a66e,steel=0x9aafc2;
+const gold=0xd4b177,steel=0xb2bdc7;
 function beam(a:THREE.Vector3,b:THREE.Vector3,r:number,material:THREE.Material){
  const d=new THREE.Vector3().subVectors(b,a),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),8),material);
  m.position.copy(a).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return m;
@@ -16,17 +16,17 @@ function createVoyager(){
  const black=new THREE.MeshStandardMaterial({color:0x19222b,metalness:.4,roughness:.75});
  const dark=new THREE.MeshStandardMaterial({color:0x333f4b,metalness:.65,roughness:.36});
  // 3.7-m high-gain antenna: dish paraboloid with inward curvature.
- const verts:number[]=[],indices:number[]=[];const radial=72,rings=20,R=2.22;
+ const verts:number[]=[],indices:number[]=[];const radial=96,rings=28,R=2.22;
  for(let k=0;k<=rings;k++){const r=R*k/rings;for(let j=0;j<=radial;j++){
   const theta=Math.PI*2*j/radial;verts.push(r*Math.cos(theta),r*Math.sin(theta),-.30*(r/R)*(r/R));
  }}
  for(let k=0;k<rings;k++)for(let j=0;j<radial;j++){const p=k*(radial+1)+j,q=p+radial+1;indices.push(p,q,p+1,q,q+1,p+1);}
  const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute(verts,3));geo.setIndex(indices);geo.computeVertexNormals();
- const dish=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0xc5cbd1,metalness:.77,roughness:.46,side:THREE.DoubleSide}));
+ const dish=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0xc5cbd1,metalness:.83,roughness:.32,side:THREE.DoubleSide}));
  dish.position.set(0,.2,1.15);craft.add(dish);
  const rim=new THREE.Mesh(new THREE.TorusGeometry(R,.045,9,96),bright);rim.position.copy(dish.position);rim.position.z-=.30;craft.add(rim);
  // Radial stiffening geometry and central feed assembly.
- for(let i=0;i<16;i++){const a=i*Math.PI/8;
+ for(let i=0;i<24;i++){const a=i*Math.PI/12;
   const outer=new THREE.Vector3(R*Math.cos(a),.2+R*Math.sin(a),.85);
   const inner=new THREE.Vector3(.18*Math.cos(a),.2+.18*Math.sin(a),1.13);
   craft.add(beam(inner,outer,.012,aluminum));
@@ -61,8 +61,37 @@ function stars(count:number,range:number,opacity:number){
  for(let i=0;i<count;i++){const theta=random()*Math.PI*2,phi=Math.acos(2*random()-1),r=range*(.6+.4*random());
  values[i*3]=r*Math.sin(phi)*Math.cos(theta);values[i*3+1]=r*Math.sin(phi)*Math.sin(theta);values[i*3+2]=r*Math.cos(phi);}
  const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(values,3));
- return new THREE.Points(geo,new THREE.PointsMaterial({color:0xcbdcff,size:.09,transparent:true,opacity,sizeAttenuation:true,depthWrite:false}));
+ return new THREE.Points(geo,new THREE.PointsMaterial({color:0xcbdcff,size:.22,transparent:true,opacity,sizeAttenuation:true,depthWrite:false}));
 }
+
+function makeEarthTexture(){
+ const canvas=document.createElement("canvas");canvas.width=512;canvas.height=256;
+ const ctx=canvas.getContext("2d");if(!ctx)return null;
+ ctx.fillStyle="#083763";ctx.fillRect(0,0,512,256);
+ // Procedural approximate land forms; artistic texture, not an Earth map.
+ const continents=[
+  [[.1,.24],[.24,.15],[.32,.24],[.28,.40],[.22,.46],[.20,.58],[.15,.52],[.09,.35]],
+  [[.27,.51],[.34,.52],[.37,.65],[.33,.89],[.28,.99],[.25,.75]],
+  [[.48,.20],[.64,.13],[.78,.18],[.88,.30],[.84,.50],[.72,.54],[.69,.67],[.61,.62],[.58,.46],[.52,.41]],
+  [[.55,.49],[.65,.52],[.68,.74],[.62,.91],[.57,.8],[.52,.65]],
+  [[.78,.68],[.89,.69],[.93,.81],[.85,.87],[.79,.82]]
+ ];
+ for(const p of continents){ctx.beginPath();p.forEach(([x,y],i)=>i?ctx.lineTo(x*512,y*256):ctx.moveTo(x*512,y*256));ctx.closePath();ctx.fillStyle="#35634d";ctx.fill();ctx.strokeStyle="#507b6b";ctx.lineWidth=3;ctx.stroke();}
+ // Soft cloud layers; deterministic and inexpensive.
+ let seed=72;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ for(let i=0;i<260;i++){ctx.fillStyle=`rgba(235,248,255,${.025+random()*.11})`;const x=random()*512,y=random()*256;ctx.beginPath();ctx.ellipse(x,y,6+random()*36,1+random()*4,random()*.7,0,Math.PI*2);ctx.fill();}
+ const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;return tex;
+}
+function solarCorona(){
+ const canvas=document.createElement("canvas");canvas.width=256;canvas.height=256;
+ const ctx=canvas.getContext("2d");if(!ctx)return null;
+ const g=ctx.createRadialGradient(128,128,0,128,128,128);
+ g.addColorStop(0,"rgba(255,255,248,1)");g.addColorStop(.035,"rgba(255,244,198,.98)");g.addColorStop(.11,"rgba(252,200,117,.58)");
+ g.addColorStop(.32,"rgba(238,157,85,.19)");g.addColorStop(.7,"rgba(183,114,80,.035)");g.addColorStop(1,"rgba(100,68,62,0)");
+ ctx.fillStyle=g;ctx.fillRect(0,0,256,256);
+ const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;return tex;
+}
+
 export default function Voyager3DScene({className="",interactive=false,progress=null,act=2}:Props){
  const mount=useRef<HTMLDivElement|null>(null);const progressRef=useRef(progress);const actRef=useRef(act);const [failed,setFailed]=useState(false);
  useEffect(()=>{progressRef.current=progress;},[progress]);
@@ -71,20 +100,24 @@ export default function Voyager3DScene({className="",interactive=false,progress=
   const host=mount.current;if(!host)return;
   let renderer:THREE.WebGLRenderer;let disposed=false;let raf=0;
   try{renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:"high-performance"});}catch{queueMicrotask(()=>setFailed(true));return;}
-  const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x020813,.0018);
-  const camera=new THREE.PerspectiveCamera(40,1,.1,1000);camera.position.set(0,.15,16);camera.lookAt(.2,0,0);
+  const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x020813,.00055);
+  const camera=new THREE.PerspectiveCamera(40,1,.1,1000);camera.position.set(0,.3,10);camera.lookAt(.8,0,0);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.innerWidth<650?1.25:1.65));renderer.outputColorSpace=THREE.SRGBColorSpace;
-  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.45;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;
   renderer.setClearColor(0x020713,0);host.appendChild(renderer.domElement);
-  const voyager=createVoyager();voyager.position.set(1.3,-.2,0);voyager.scale.setScalar(.96);scene.add(voyager);
+  const voyager=createVoyager();voyager.position.set(2.1,-.3,0);voyager.scale.setScalar(1.11);scene.add(voyager);
   const lowPower=window.innerWidth<650;
-  scene.add(stars(lowPower?680:1450,240,.88));scene.add(stars(lowPower?240:480,110,.4));
-  const earthMaterial=new THREE.MeshStandardMaterial({color:0x185e9a,metalness:.05,roughness:.77,emissive:0x051324,emissiveIntensity:.3});
-  const earth=new THREE.Mesh(new THREE.SphereGeometry(3.3,64,48),earthMaterial);earth.position.set(-7.5,-1.7,-12);scene.add(earth);
-  const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(3.43,36,24),new THREE.MeshBasicMaterial({color:0x268bcb,transparent:true,opacity:.075,side:THREE.BackSide}));atmosphere.position.copy(earth.position);scene.add(atmosphere);
-  const sunlight=new THREE.DirectionalLight(0xe2f2ff,4.2);sunlight.position.set(-4,8,9);scene.add(sunlight);
-  const bounce=new THREE.DirectionalLight(0xffbb6e,2.0);bounce.position.set(5,-3,-5);scene.add(bounce);
-  scene.add(new THREE.AmbientLight(0x7b95be,.58));
+  const farStars=stars(lowPower?750:2200,230,.82);const nearStars=stars(lowPower?250:800,115,.33);scene.add(farStars,nearStars);
+  const earthTex=makeEarthTexture();
+  const earthMaterial=new THREE.MeshStandardMaterial({color:0xa5d7ff,map:earthTex,metalness:0,roughness:.88,emissive:0x03101e,emissiveIntensity:.23});
+  const earth=new THREE.Mesh(new THREE.SphereGeometry(.63,48,32),earthMaterial);earth.position.set(-8.8,-1.7,-20);scene.add(earth);
+  const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(.685,36,24),new THREE.MeshBasicMaterial({color:0x51b7ff,transparent:true,opacity:.16,side:THREE.BackSide}));atmosphere.position.copy(earth.position);scene.add(atmosphere);
+  const solarMap=solarCorona();
+  let sunSprite:THREE.Sprite|null=null;
+  if(solarMap){sunSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:solarMap,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));sunSprite.position.set(-22,12,-45);sunSprite.scale.set(33,33,1);scene.add(sunSprite);}
+  const sunlight=new THREE.DirectionalLight(0xffdfab,5.2);sunlight.position.set(-12,10,8);scene.add(sunlight);
+  const bounce=new THREE.DirectionalLight(0x81b7e6,1.15);bounce.position.set(5,-3,-5);scene.add(bounce);
+  scene.add(new THREE.AmbientLight(0x7586ad,.33));
   const glow=new THREE.PointLight(0x78bfff,32,25);glow.position.set(-6,3,4);scene.add(glow);
   const light=new THREE.PointLight(0xffd99f,5,15);light.position.set(1.4,0,2);scene.add(light);
   const progressOrb=new THREE.Mesh(new THREE.SphereGeometry(.10,12,12),new THREE.MeshBasicMaterial({color:0xffdda1}));scene.add(progressOrb);
@@ -98,22 +131,23 @@ export default function Voyager3DScene({className="",interactive=false,progress=
   const onUp=()=>{pointerDown=false;};
   host.addEventListener("pointerdown",onDown);host.addEventListener("pointermove",onMove);host.addEventListener("pointerup",onUp);host.addEventListener("pointercancel",onUp);
   const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;const clock=new THREE.Clock();
-  const positions=[new THREE.Vector3(-5,-.1,12),new THREE.Vector3(-2,.2,25),new THREE.Vector3(1.1,.1,11),new THREE.Vector3(-.9,.1,17)];
-  const foci=[new THREE.Vector3(-7.5,-1.7,-12),new THREE.Vector3(-1,-.4,-3),new THREE.Vector3(.8,0,0),new THREE.Vector3(-.5,0,-2)];
-  const aim=new THREE.Vector3(.2,0,0);
+  const positions=[new THREE.Vector3(.0,.5,10.4),new THREE.Vector3(-2,.3,23),new THREE.Vector3(1.2,.5,8.5),new THREE.Vector3(-.6,.3,14)];
+  const foci=[new THREE.Vector3(.4,0,0),new THREE.Vector3(-1,-.4,-7),new THREE.Vector3(1.6,0,0),new THREE.Vector3(.2,0,-1)];
+  const aim=new THREE.Vector3(.4,0,0);
   const frame=()=>{
    if(disposed)return;
    const t=clock.getElapsedTime();
-   voyager.rotation.y=-.42+dragX+(reduced?0:Math.sin(t*.09)*.075);
-   voyager.rotation.x=-.20+dragY+(reduced?0:Math.sin(t*.13)*.025);
-   voyager.position.y=-.2+(reduced?0:Math.sin(t*.25)*.075)+(interactive?0:pageScroll*.75);
-   voyager.position.x=1.3+(interactive?0:pageScroll*1.8);
+   voyager.rotation.y=-.28+dragX+(reduced?0:Math.sin(t*.12)*.11);
+   voyager.rotation.x=-.14+dragY+(reduced?0:Math.sin(t*.17)*.035);
+   voyager.position.y=-.3+(reduced?0:Math.sin(t*.22)*.09)+(interactive?0:pageScroll*.75);
+   voyager.position.x=2.1+(interactive?0:pageScroll*1.8);
    const index=Math.max(0,Math.min(3,Math.floor(actRef.current)));
    const speed=reduced?.18:.035;
    camera.position.lerp(positions[index],speed);
    aim.lerp(foci[index],speed);
    camera.lookAt(aim);
-   earth.rotation.y=reduced?0:t*.001;
+   earth.rotation.y=reduced?0:t*.025;
+   if(!reduced){farStars.rotation.y=t*.00014;nearStars.rotation.y=-t*.00026;if(sunSprite)sunSprite.material.opacity=.93+Math.sin(t*.5)*.045;}
    progressOrb.visible=progressRef.current!==null;
    if(progressRef.current!==null){progressOrb.position.set(-7+Math.max(0,Math.min(1,progressRef.current))*8,.9,1.8);}
    if(!document.hidden)renderer.render(scene,camera);
@@ -123,7 +157,7 @@ export default function Voyager3DScene({className="",interactive=false,progress=
   const canvas=renderer.domElement;const onLoss=(event:Event)=>{event.preventDefault();setFailed(true);};
   canvas.addEventListener("webglcontextlost",onLoss);
   return ()=>{disposed=true;cancelAnimationFrame(raf);observer.disconnect();host.removeEventListener("pointerdown",onDown);host.removeEventListener("pointermove",onMove);host.removeEventListener("pointerup",onUp);host.removeEventListener("pointercancel",onUp);window.removeEventListener("scroll",trackScroll);canvas.removeEventListener("webglcontextlost",onLoss);
-   scene.traverse(obj=>{if(obj instanceof THREE.Mesh||obj instanceof THREE.Points){obj.geometry.dispose();const mats=Array.isArray(obj.material)?obj.material:[obj.material];for(const m of mats)m.dispose();}});renderer.dispose();renderer.forceContextLoss();canvas.remove();
+   scene.traverse(obj=>{if(obj instanceof THREE.Mesh||obj instanceof THREE.Points){obj.geometry.dispose();const mats=Array.isArray(obj.material)?obj.material:[obj.material];for(const m of mats)m.dispose();}});earthTex?.dispose();solarMap?.dispose();renderer.dispose();renderer.forceContextLoss();canvas.remove();
   };
  },[interactive]);
  return <div ref={mount} className={`voyager-webgl ${className}`} aria-label="Maqueta tridimensional artística de Voyager 1; arrastra para cambiar el ángulo de observación">
