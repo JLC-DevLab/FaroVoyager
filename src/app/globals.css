@@ -226,3 +226,26 @@ html,body{min-height:100%;background:#01050d}
 @media(max-width:650px){.journey-root{min-height:100dvh}.journey-header{padding:18px 19px}.journey-wordmark{font-size:15px}.journey-icon-button{padding:8px 9px}.journey-stage{padding:45px 18px 30px;align-items:flex-start;min-height:0}.journey-story{max-width:100%;width:100%}.journey-story h1{font-size:clamp(43px,12vw,64px);max-width:98%;margin:18px 0}.journey-description{max-width:96%;font-size:15px;line-height:1.62}.journey-vignette{background:linear-gradient(180deg,#01050de8 0%,#01060f9c 44%,#01050dc9 100%),linear-gradient(90deg,#01050d94,transparent)}.journey-compose{padding:15px;margin-top:15px}.journey-science-readout{padding:15px;margin-top:16px}.journey-science-readout>strong{font-size:clamp(21px,6vw,30px)}.journey-bottom{flex-direction:column-reverse;gap:12px;padding:0 14px 12px}.journey-tiny-label{display:none}.journey-act-buttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}.journey-act-buttons button{min-width:0;justify-content:center;flex-wrap:wrap;padding:8px 4px;gap:4px}.journey-act-buttons button span{font-size:10px}.journey-transport{justify-content:flex-end}.journey-transport button{padding:10px 13px;font-size:10px}.journey-footer{padding:11px 17px 15px;font-size:8px;line-height:1.5}.journey-footer span:first-child{display:none}.journey-universe{opacity:.88}}
 @media(max-width:380px){.journey-stage{padding-top:20px}.journey-story h1{font-size:43px}.journey-description{font-size:13px}.journey-transport{margin-top:0}.journey-act-buttons button span{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.journey-story{animation:none}.journey-act-buttons button{transition:none}}
+
+
+/* Journey 1.1 — cinematic solar photography aesthetic, not a conventional dashboard. */
+.journey-root{background:radial-gradient(ellipse at 72% 23%,#17283b 0%,#030711 50%,#010206 90%);font-family:Arial,Helvetica,sans-serif}
+.journey-root:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 77% 23%,#e9ad6020 0%,#ba673016 13%,transparent 37%);animation:fv-solar-breath 12s ease-in-out infinite alternate}
+.journey-vignette{background:linear-gradient(90deg,#010307fa 0%,#010510ee 22%,#0106109c 37%,transparent 66%),linear-gradient(0deg,#010306f3 0%,#01030647 25%,transparent 70%,#03050b42 100%);box-shadow:inset 0 0 125px #0007}
+.journey-root:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;opacity:.46;background:radial-gradient(ellipse 45vw 44vw at 86% 21%,#ffcc7e0e,transparent 60%),linear-gradient(107deg,transparent 71%,#ffe7b806 73%,transparent 76%);animation:fv-solar-breath 15s ease-in-out infinite alternate-reverse}
+.journey-wordmark{letter-spacing:.28em}
+.journey-story h1{font-size:clamp(48px,6.8vw,112px);font-weight:400;letter-spacing:-.074em;line-height:1.02;text-shadow:0 7px 36px #000e}
+.journey-description{color:#bbcad4;font-weight:400;max-width:440px}
+.journey-poem{color:#e9c894;letter-spacing:.18em}
+.journey-science-readout,.journey-compose{background:linear-gradient(110deg,#03101abf,#071522a4);border-color:#8d9f9b55;box-shadow:0 30px 100px #0007;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.journey-science-readout{border-left:2px solid #e6be806e}
+.journey-compose{border-top:1px solid #d5b37d82}
+.journey-act-buttons button{background:transparent;border-top:1px solid #5c78865c}
+.journey-act-buttons button.active{background:linear-gradient(180deg,#dec08719,transparent);border-top-color:#f6ce86}
+.journey-header{border-bottom:1px solid #9ec7d515}
+.journey-footer{border-top:1px solid #a4b8c51b}
+.journey-transport button:last-child,.journey-compose-actions button{background:linear-gradient(105deg,#f6dcaa,#c69e66);border-color:#f6d8a2}
+.journey-icon-button{background:#050e17b0}
+@keyframes fv-solar-breath{to{opacity:.57;transform:scale(1.035)}}
+@media(max-width:650px){.journey-root:before{background:radial-gradient(ellipse at 79% 28%,#e9ad6022 0%,transparent 57%)}.journey-vignette{background:linear-gradient(180deg,#010307f3 0%,#01050fd2 25%,#02071071 55%,#010408e6 96%)}.journey-story h1{font-size:clamp(46px,11.5vw,69px)}.journey-science-readout,.journey-compose{backdrop-filter:blur(11px)}}
+@media(prefers-reduced-motion:reduce){.journey-root:before,.journey-root:after{animation:none!important}}
