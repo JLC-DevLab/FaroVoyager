@@ -72,11 +72,12 @@ export default function Voyager3DScene({className="",interactive=false,progress=
   try{renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:"high-performance"});}catch{queueMicrotask(()=>setFailed(true));return;}
   const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x020813,.0018);
   const camera=new THREE.PerspectiveCamera(40,1,.1,1000);camera.position.set(0,.15,16);camera.lookAt(.2,0,0);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.65));renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.innerWidth<650?1.25:1.65));renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.45;
   renderer.setClearColor(0x020713,0);host.appendChild(renderer.domElement);
   const voyager=createVoyager();voyager.position.set(1.3,-.2,0);voyager.scale.setScalar(.96);scene.add(voyager);
-  scene.add(stars(1450,240,.88));scene.add(stars(480,110,.4));
+  const lowPower=window.innerWidth<650;
+  scene.add(stars(lowPower?680:1450,240,.88));scene.add(stars(lowPower?240:480,110,.4));
   const earthMaterial=new THREE.MeshStandardMaterial({color:0x185e9a,metalness:.05,roughness:.77,emissive:0x051324,emissiveIntensity:.3});
   const earth=new THREE.Mesh(new THREE.SphereGeometry(6,64,48),earthMaterial);earth.position.set(-15.8,-8,-25);scene.add(earth);
   const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(6.2,36,24),new THREE.MeshBasicMaterial({color:0x268bcb,transparent:true,opacity:.075,side:THREE.BackSide}));atmosphere.position.copy(earth.position);scene.add(atmosphere);
@@ -88,6 +89,8 @@ export default function Voyager3DScene({className="",interactive=false,progress=
   const progressOrb=new THREE.Mesh(new THREE.SphereGeometry(.10,12,12),new THREE.MeshBasicMaterial({color:0xffdda1}));scene.add(progressOrb);
   const resize=()=>{if(disposed)return;const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);camera.aspect=w/h;camera.fov=w<600?54:40;camera.updateProjectionMatrix();renderer.setSize(w,h,false);};
   const observer=new ResizeObserver(resize);observer.observe(host);resize();
+  let pageScroll=0;const trackScroll=()=>{const max=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);pageScroll=Math.min(1,Math.max(0,window.scrollY/max));};
+  if(!interactive){window.addEventListener("scroll",trackScroll,{passive:true});trackScroll();}
   let pointerDown=false,oldX=0,oldY=0,dragX=0,dragY=0;
   const onDown=(e:PointerEvent)=>{if(!interactive)return;pointerDown=true;oldX=e.clientX;oldY=e.clientY;host.setPointerCapture(e.pointerId);};
   const onMove=(e:PointerEvent)=>{if(!pointerDown)return;dragX=Math.max(-.75,Math.min(.75,dragX+(e.clientX-oldX)*.004));dragY=Math.max(-.35,Math.min(.35,dragY+(e.clientY-oldY)*.004));oldX=e.clientX;oldY=e.clientY;};
@@ -99,17 +102,21 @@ export default function Voyager3DScene({className="",interactive=false,progress=
    const t=clock.getElapsedTime();
    voyager.rotation.y=-.42+dragX+(reduced?0:Math.sin(t*.09)*.075);
    voyager.rotation.x=-.20+dragY+(reduced?0:Math.sin(t*.13)*.025);
-   voyager.position.y=-.2+(reduced?0:Math.sin(t*.25)*.075);
+   voyager.position.y=-.2+(reduced?0:Math.sin(t*.25)*.075)+(interactive?0:pageScroll*.75);
+   voyager.position.x=1.3+(interactive?0:pageScroll*1.8);
+   camera.position.z=16+(interactive?0:pageScroll*7);
+   camera.position.y=.15+(interactive?0:pageScroll*1.5);
+   camera.lookAt(.2,0,0);
    earth.rotation.y=reduced?0:t*.001;
    progressOrb.visible=progressRef.current!==null;
    if(progressRef.current!==null){progressOrb.position.set(-7+Math.max(0,Math.min(1,progressRef.current))*8,.9,1.8);}
-   renderer.render(scene,camera);
+   if(!document.hidden)renderer.render(scene,camera);
    if(!reduced||interactive)raf=requestAnimationFrame(frame);
   };
   frame();
   const canvas=renderer.domElement;const onLoss=(event:Event)=>{event.preventDefault();setFailed(true);};
   canvas.addEventListener("webglcontextlost",onLoss);
-  return ()=>{disposed=true;cancelAnimationFrame(raf);observer.disconnect();host.removeEventListener("pointerdown",onDown);host.removeEventListener("pointermove",onMove);host.removeEventListener("pointerup",onUp);host.removeEventListener("pointercancel",onUp);canvas.removeEventListener("webglcontextlost",onLoss);
+  return ()=>{disposed=true;cancelAnimationFrame(raf);observer.disconnect();host.removeEventListener("pointerdown",onDown);host.removeEventListener("pointermove",onMove);host.removeEventListener("pointerup",onUp);host.removeEventListener("pointercancel",onUp);window.removeEventListener("scroll",trackScroll);canvas.removeEventListener("webglcontextlost",onLoss);
    scene.traverse(obj=>{if(obj instanceof THREE.Mesh||obj instanceof THREE.Points){obj.geometry.dispose();const mats=Array.isArray(obj.material)?obj.material:[obj.material];for(const m of mats)m.dispose();}});renderer.dispose();renderer.forceContextLoss();canvas.remove();
   };
  },[interactive]);
