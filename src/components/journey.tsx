@@ -15,8 +15,10 @@ const fmt=(n:number)=>new Intl.NumberFormat("es-ES",{maximumFractionDigits:0}).f
 const duration=(seconds:number)=>{const s=Math.max(0,Math.round(seconds));return `${Math.floor(s/3600)} h ${String(Math.floor(s%3600/60)).padStart(2,"0")} min ${String(s%60).padStart(2,"0")} s`;};
 export default function Journey(){
  const [act,setAct]=useState(0),[telemetry,setTelemetry]=useState<VoyagerTelemetry|null>(null),[telemetryError,setTelemetryError]=useState(false),[loading,setLoading]=useState(true),[now,setNow]=useState(Date.now());
+ const [modelState,setModelState]=useState<"loading"|"nasa"|"procedural">("loading");
  const [message,setMessage]=useState("Que nunca dejemos de explorar."),[echo,setEcho]=useState<BrowserEcho|null>(null),[sending,setSending]=useState(false),[sendError,setSendError]=useState(""),[info,setInfo]=useState(false);
  const progress=echo?Math.max(0,Math.min(1,(now-Date.parse(echo.receipt.createdAtUtc))/(Date.parse(echo.receipt.estimatedCompletionUtc)-Date.parse(echo.receipt.createdAtUtc)))):null;
+ useEffect(()=>{const onModel=(event:Event)=>{const state=(event as CustomEvent<string>).detail;if(state==="nasa"||state==="procedural")setModelState(state);};window.addEventListener("faro-voyager-model",onModel);return()=>window.removeEventListener("faro-voyager-model",onModel);},[]);
  useEffect(()=>{const timer=window.setInterval(()=>setNow(Date.now()),1000);return ()=>window.clearInterval(timer);},[]);
  useEffect(()=>{let alive=true;const load=async()=>{try{const r=await fetch("/api/voyager",{cache:"no-store"});const v=await r.json() as {data:VoyagerTelemetry|null};if(!r.ok||!v.data)throw new Error("Sin datos");if(alive){setTelemetry(v.data);setTelemetryError(false);}}catch{if(alive)setTelemetryError(true);}finally{if(alive)setLoading(false);}};void load();const timer=window.setInterval(()=>void load(),900000);return()=>{alive=false;window.clearInterval(timer);};},[]);
  useEffect(()=>{const id=new URLSearchParams(window.location.search).get("echo");if(!id)return;let alive=true;getBrowserEcho(id).then(v=>{if(alive&&v){setEcho(v);setAct(3);}}).catch(()=>{});return()=>{alive=false;};},[]);
@@ -69,6 +71,7 @@ export default function Journey(){
       <div className="journey-hero-hud-header"><span aria-hidden="true">◉</span> TELEMETRÍA / VOYAGER 1</div>
       <div className="journey-hero-hud-item"><small>DISTANCIA APARENTE</small><strong>{telemetry?`${fmt(telemetry.distanceKm)} km`:loading?"CONSULTANDO…":"NO DISPONIBLE"}</strong></div>
       <div className="journey-hero-hud-item"><small>TIEMPO LUZ (d/c)</small><strong>{telemetry?duration(telemetry.geometricLightSecondsApprox):"—"}</strong></div>
+      <div className="journey-hero-hud-model" aria-live="polite">{modelState==="nasa"?"✧ MODELO 3D OFICIAL NASA":modelState==="procedural"?"✧ MODELO 3D DE RESPALDO":"✧ CARGANDO MODELO 3D NASA"}</div>
       <div className="journey-hero-hud-bottom"><span>NASA / JPL HORIZONS</span><small>{telemetry?`${telemetry.observationUtc.slice(0,16).replace("T"," ")} UTC`:"SIN EFEMÉRIDE VALIDADA"}</small></div>
    </aside>}
    <div className="journey-bottom">
