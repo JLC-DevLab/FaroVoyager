@@ -64,7 +64,7 @@ export default function Dashboard(){
   <div className="mission-content-layer">
   <header className="topbar mission-topbar">
     <a className="brand" href="#inicio"><span className="brand-symbol">✦</span>FARO <em>VOYAGER</em></a>
-    <span className="mission-mode-label">OBSERVATORIO DE ESPACIO PROFUNDO · v0.7</span>
+    <span className="mission-mode-label">OBSERVATORIO DE ESPACIO PROFUNDO · v0.8</span>
     <a className="mission-header-cta" href="#crear">CREAR MI ECO <span aria-hidden="true">↗</span></a>
    </header>
   <main id="inicio">
