@@ -1,6 +1,6 @@
 {
   "name": "faro-voyager",
-  "version": "0.3.0",
+  "version": "0.6.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -13,7 +13,8 @@
   "dependencies": {
     "next": "^16.0.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "three": "0.187.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
@@ -21,7 +22,8 @@
     "@types/react-dom": "^19.0.0",
     "eslint": "^9.0.0",
     "eslint-config-next": "^16.0.0",
-    "typescript": "^5.0.0"
+    "typescript": "^5.0.0",
+    "@types/three": "^0.187.0"
   },
   "type": "module"
 }
