@@ -133,7 +133,8 @@ export default function Voyager3DScene({className="",interactive=false,progress=
    officialModelLoaded=true;
    scene.add(voyager);
    host.dataset.model="nasa";
-  },undefined,()=>{if(!disposed)host.dataset.model="procedural";});
+   window.dispatchEvent(new CustomEvent("faro-voyager-model",{detail:"nasa"}));
+  },undefined,()=>{if(!disposed){host.dataset.model="procedural";window.dispatchEvent(new CustomEvent("faro-voyager-model",{detail:"procedural"}));}});
 
   const lowPower=window.innerWidth<650;
   const farStars=stars(lowPower?750:2200,230,.82);const nearStars=stars(lowPower?250:800,115,.33);scene.add(farStars,nearStars);
