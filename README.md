@@ -1,30 +1,41 @@
 # Faro Voyager
 
-Proyecto web de divulgación científica: seguimiento simbólico de ecos hacia Voyager 1, con datos de NASA/JPL, cálculos de propagación y recibos verificables.
+**Laboratorio v0.3 · Proyecto privado · No apto todavía para producción**
 
-## Estado
+Una experiencia web de divulgación espacial: mensajes simbólicos con recibos de integridad, seguimiento teórico a velocidad de la luz y observación de la distancia aparente de Voyager 1 a partir de NASA/JPL Horizons.
 
-**Laboratorio v0.3 — no apto aún para producción.**
+**No transmite ni recibe señales reales. No está afiliado a NASA/JPL/DSN.**
 
-El código fuente completo se encuentra en el paquete `FaroVoyager-Laboratorio-v0.3.zip` generado durante el desarrollo. Este repositorio está siendo preparado para importar ese contenido. No se ha publicado aún una aplicación funcional ni validado la conexión HTTP real a NASA/JPL.
+## Tecnología
 
-## Arquitectura prevista
+- Next.js 16 + React 19 + TypeScript.
+- Cliente NASA/JPL Horizons en servidor, con errores explícitos si no está disponible.
+- CRC-32 y SHA-256 sobre documento canónico.
+- Motor de intercepción lineal independiente del modelo simplificado de recibos.
+- API /api/voyager, /api/echoes, /api/echoes/[id], /api/verify.
 
-- Next.js, React y TypeScript.
-- API de efemérides de JPL Horizons desde servidor, con trazabilidad temporal.
-- Motor de propagación y recibos SHA-256 / CRC-32.
-- Persistencia PostgreSQL antes de la puesta en producción.
+## Ejecutar
 
-## Reglas del proyecto
+```bash
+npm install
+npm test
+npm run typecheck
+npm run dev
+```
 
-1. Nunca presentar la simulación como una transmisión real.
-2. Diferenciar las efemérides calculadas y la actividad observada de la DSN.
-3. Mantener cálculos reproducibles, UTC y pruebas automatizadas.
-4. No introducir claves, credenciales, datos personales o archivos temporales en el repositorio.
-5. Usar ramas y pull requests para cambios relevantes.
+Abrir http://localhost:3000. No hay despliegue público todavía.
 
-## Próximos pasos
+## Restricciones
 
-- Importar los archivos de código fuente de la versión de laboratorio.
-- Compilar, ejecutar las pruebas y validar NASA/JPL desde una red disponible.
-- Preparar la arquitectura de despliegue y base de datos de producción.
+La generación de ecos utiliza almacenamiento de **laboratorio**, persistente solamente en un entorno local de una única instancia. En producción permanece deshabilitada por defecto. Requiere PostgreSQL y rate limiting distribuido antes de habilitar el envío público. El estado de la Deep Space Network aún no está integrado.
+
+La vista ofrece una dirección artística basada en una consola espacial, pero necesita validación visual en navegador real. El parser y acceso HTTP a JPL deben validarse con datos oficiales antes de cualquier demostración pública.
+
+## Documentación
+
+- [Modelos científicos](docs/SCIENTIFIC-MODELS.md)
+- [Lista de liberación](docs/RELEASE-CHECKLIST.md)
+
+## Estado de pruebas
+
+El laboratorio local anterior obtuvo 17/17 tests unitarios correctos. La versión publicada en este repositorio aún necesita ejecución de CI, instalación de dependencias y build para confirmar su equivalencia.
