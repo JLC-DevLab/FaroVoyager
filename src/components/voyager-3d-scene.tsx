@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState} from "react";
 import * as THREE from "three";
 import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
+import {DRACOLoader} from "three/addons/loaders/DRACOLoader.js";
 
 type Props={className?:string;interactive?:boolean;progress?:number|null;act?:number};
 const gold=0xd4b177,steel=0xb2bdc7;
@@ -110,6 +111,9 @@ export default function Voyager3DScene({className="",interactive=false,progress=
   let officialModelLoaded=false;
   // The NASA GLB has substantially more accurate geometry than the procedural fallback.
   const glbLoader=new GLTFLoader();
+  const draco=new DRACOLoader();
+  draco.setDecoderPath("https://www.gstatic.com/draco/versioned/decoders/1.5.7/");
+  glbLoader.setDRACOLoader(draco);
   glbLoader.load("/api/voyager-model",(asset)=>{
    if(disposed)return;
    const nasaScene=asset.scene;
@@ -185,7 +189,7 @@ export default function Voyager3DScene({className="",interactive=false,progress=
   const canvas=renderer.domElement;const onLoss=(event:Event)=>{event.preventDefault();setFailed(true);};
   canvas.addEventListener("webglcontextlost",onLoss);
   return ()=>{disposed=true;cancelAnimationFrame(raf);observer.disconnect();host.removeEventListener("pointerdown",onDown);host.removeEventListener("pointermove",onMove);host.removeEventListener("pointerup",onUp);host.removeEventListener("pointercancel",onUp);window.removeEventListener("scroll",trackScroll);window.removeEventListener("pointermove",onGlobalPointer);canvas.removeEventListener("webglcontextlost",onLoss);
-   scene.traverse(obj=>{if(obj instanceof THREE.Mesh||obj instanceof THREE.Points){obj.geometry.dispose();const mats=Array.isArray(obj.material)?obj.material:[obj.material];for(const m of mats)m.dispose();}});earthTex?.dispose();solarMap?.dispose();renderer.dispose();renderer.forceContextLoss();canvas.remove();
+   scene.traverse(obj=>{if(obj instanceof THREE.Mesh||obj instanceof THREE.Points){obj.geometry.dispose();const mats=Array.isArray(obj.material)?obj.material:[obj.material];for(const m of mats)m.dispose();}});earthTex?.dispose();solarMap?.dispose();draco.dispose();renderer.dispose();renderer.forceContextLoss();canvas.remove();
   };
  },[interactive]);
  return <div ref={mount} className={`voyager-webgl ${className}`} aria-label="Maqueta tridimensional artística de Voyager 1; arrastra para cambiar el ángulo de observación">
