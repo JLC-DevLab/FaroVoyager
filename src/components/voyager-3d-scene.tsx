@@ -64,7 +64,8 @@ function stars(count:number,range:number,opacity:number){
  return new THREE.Points(geo,new THREE.PointsMaterial({color:0xcbdcff,size:.09,transparent:true,opacity,sizeAttenuation:true,depthWrite:false}));
 }
 export default function Voyager3DScene({className="",interactive=false,progress=null}:Props){
- const mount=useRef<HTMLDivElement|null>(null);const [failed,setFailed]=useState(false);
+ const mount=useRef<HTMLDivElement|null>(null);const progressRef=useRef(progress);const [failed,setFailed]=useState(false);
+ useEffect(()=>{progressRef.current=progress;},[progress]);
  useEffect(()=>{
   const host=mount.current;if(!host)return;
   let renderer:THREE.WebGLRenderer;let disposed=false;let raf=0;
@@ -84,8 +85,7 @@ export default function Voyager3DScene({className="",interactive=false,progress=
   scene.add(new THREE.AmbientLight(0x7b95be,.58));
   const glow=new THREE.PointLight(0x78bfff,32,25);glow.position.set(-6,3,4);scene.add(glow);
   const light=new THREE.PointLight(0xffd99f,5,15);light.position.set(1.4,0,2);scene.add(light);
-  let progressOrb:THREE.Mesh|undefined;
-  if(progress!==null){progressOrb=new THREE.Mesh(new THREE.SphereGeometry(.10,12,12),new THREE.MeshBasicMaterial({color:0xffdda1}));scene.add(progressOrb);}
+  const progressOrb=new THREE.Mesh(new THREE.SphereGeometry(.10,12,12),new THREE.MeshBasicMaterial({color:0xffdda1}));scene.add(progressOrb);
   const resize=()=>{if(disposed)return;const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);camera.aspect=w/h;camera.fov=w<600?54:40;camera.updateProjectionMatrix();renderer.setSize(w,h,false);};
   const observer=new ResizeObserver(resize);observer.observe(host);resize();
   let pointerDown=false,oldX=0,oldY=0,dragX=0,dragY=0;
@@ -101,7 +101,8 @@ export default function Voyager3DScene({className="",interactive=false,progress=
    voyager.rotation.x=-.20+dragY+(reduced?0:Math.sin(t*.13)*.025);
    voyager.position.y=-.2+(reduced?0:Math.sin(t*.25)*.075);
    earth.rotation.y=reduced?0:t*.001;
-   if(progressOrb&&progress!==null){progressOrb.position.set(-7+Math.max(0,Math.min(1,progress))*8,.9,1.8);}
+   progressOrb.visible=progressRef.current!==null;
+   if(progressRef.current!==null){progressOrb.position.set(-7+Math.max(0,Math.min(1,progressRef.current))*8,.9,1.8);}
    renderer.render(scene,camera);
    if(!reduced||interactive)raf=requestAnimationFrame(frame);
   };
@@ -111,7 +112,7 @@ export default function Voyager3DScene({className="",interactive=false,progress=
   return ()=>{disposed=true;cancelAnimationFrame(raf);observer.disconnect();host.removeEventListener("pointerdown",onDown);host.removeEventListener("pointermove",onMove);host.removeEventListener("pointerup",onUp);host.removeEventListener("pointercancel",onUp);canvas.removeEventListener("webglcontextlost",onLoss);
    scene.traverse(obj=>{if(obj instanceof THREE.Mesh||obj instanceof THREE.Points){obj.geometry.dispose();const mats=Array.isArray(obj.material)?obj.material:[obj.material];for(const m of mats)m.dispose();}});renderer.dispose();renderer.forceContextLoss();canvas.remove();
   };
- },[interactive,progress]);
+ },[interactive]);
  return <div ref={mount} className={`voyager-webgl ${className}`} aria-label="Maqueta tridimensional artística de Voyager 1; arrastra para cambiar el ángulo de observación">
   {failed&&<div className="voyager-3d-fallback" role="status">Vista 3D no disponible en este dispositivo. Puedes seguir utilizando el observatorio y la telemetría.</div>}
  </div>;
