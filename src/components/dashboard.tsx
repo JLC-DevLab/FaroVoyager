@@ -99,7 +99,7 @@ export default function Dashboard(){
   <div className="mission-flow-title"><span>04</span><div><strong>Contempla el silencio</strong><p>Apaga el ruido del mundo. Quédate a solas con el cosmos.</p></div></div>
   <DeepSpaceExperience telemetry={telemetry} echoProgress={echo?liveProgress:null} message={echo?.receipt.message??null}/>
   </main>
-  <footer>FARO <span>VOYAGER</span><small>SIMULACIÓN · EXPLORACIÓN · CIENCIA · DIVULGACIÓN ESPACIAL</small></footer>
+  <footer className="mission-footer"><div className="mission-footer-brand">FARO <span>VOYAGER</span></div><div className="mission-footer-credit">Developed by <strong>JLC</strong> <span aria-hidden="true">·</span> All right reserved 2026</div></footer>
   </div>
  </div>;
 }
