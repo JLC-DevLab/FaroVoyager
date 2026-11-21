@@ -249,3 +249,49 @@ html,body{min-height:100%;background:#01050d}
 @keyframes fv-solar-breath{to{opacity:.57;transform:scale(1.035)}}
 @media(max-width:650px){.journey-root:before{background:radial-gradient(ellipse at 79% 28%,#e9ad6022 0%,transparent 57%)}.journey-vignette{background:linear-gradient(180deg,#010307f3 0%,#01050fd2 25%,#02071071 55%,#010408e6 96%)}.journey-story h1{font-size:clamp(46px,11.5vw,69px)}.journey-science-readout,.journey-compose{backdrop-filter:blur(11px)}}
 @media(prefers-reduced-motion:reduce){.journey-root:before,.journey-root:after{animation:none!important}}
+
+
+/* Reference-led cinematic redesign: single navigable 3D universe, not a static hero image. */
+.journey-root{background:#010307}
+.journey-root:before{background:radial-gradient(ellipse 34vw 28vw at 91% 13%,#f6b9682b,#bd783819 27%,transparent 70%);opacity:.9}
+.journey-root:after{background:radial-gradient(ellipse 26vw 26vw at 104% 9%,#fff4be3b,#e99d5733 20%,transparent 63%);opacity:.65}
+.journey-vignette{background:linear-gradient(90deg,#010307fa 0%,#010307f0 17%,#0103079a 38%,transparent 66%),linear-gradient(0deg,#010307ef 0%,#01030728 28%,transparent 69%,#01030750 100%)}
+.journey-header{padding-top:clamp(20px,3vw,44px);align-items:flex-start}
+.journey-wordmark{font-weight:500;letter-spacing:.37em;font-size:clamp(17px,2.05vw,29px)}
+.journey-wordmark>span{font-size:20px;color:#ead0a3}
+.journey-wordmark em{color:#e8e3df}
+.journey-wordmark small{display:block;margin:8px 0 0 36px;color:#9ea9b4;letter-spacing:.4em;font-size:9px;font-weight:500}
+.journey-stage{padding-top:0}
+.journey-story{max-width:min(555px,48vw)}
+.journey-opening-title{font-family:Georgia,"Times New Roman",serif;font-weight:400!important;font-style:italic;letter-spacing:-.045em!important;font-size:clamp(56px,6.5vw,102px)!important;line-height:1.03!important;color:#faead7}
+.journey-opening-title span:last-child{color:#f0d6b1}
+.journey-story:has(.journey-opening-title) .journey-kicker{opacity:.75}
+.journey-story:has(.journey-opening-title) .journey-description{max-width:400px;color:#c7bdaf;font-size:clamp(14px,1.2vw,17px)}
+.journey-opening-actions{margin-top:31px}
+.journey-opening-actions button{border:1px solid #e2b784;background:linear-gradient(90deg,#ae764120,transparent);color:#fff4dc;box-shadow:0 0 19px #efb87442,inset 0 0 13px #ddad7729;padding:16px 27px;letter-spacing:.25em;font-size:11px;cursor:pointer;transition:background .2s,box-shadow .2s}
+.journey-opening-actions button:hover{background:#ddab5a26;box-shadow:0 0 30px #ecc18276}
+.journey-opening-actions button span{margin-left:25px}
+.journey-opening-actions button:focus-visible{outline:2px solid #e6c48b;outline-offset:5px}
+.journey-opening-hint{font-size:10px;letter-spacing:.15em;color:#b79f83;margin-top:24px}
+.journey-hero-hud{position:absolute;z-index:2;right:clamp(24px,4.6vw,80px);bottom:clamp(142px,20vh,240px);width:clamp(255px,21vw,360px);padding:21px 22px;border:1px solid #a2aeb060;border-radius:12px;background:linear-gradient(130deg,#060b0bd9,#030811bd);box-shadow:0 18px 70px #000b,inset 0 0 20px #a6a6a60a;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.journey-hero-hud-header{font-size:10px;letter-spacing:.2em;color:#d6c5b0;padding-bottom:15px;border-bottom:1px solid #858d8857}
+.journey-hero-hud-header span{color:#eac995;margin-right:9px}
+.journey-hero-hud-item{padding:14px 0;border-bottom:1px solid #858d8845;display:flex;flex-direction:column;gap:5px}
+.journey-hero-hud-item small{color:#b0b3b3;font-size:10px;letter-spacing:.09em}
+.journey-hero-hud-item strong{font-family:Georgia,"Times New Roman",serif;font-size:clamp(17px,1.4vw,23px);font-weight:400;color:#f4ede1;font-variant-numeric:tabular-nums}
+.journey-hero-hud-bottom{padding-top:14px;display:flex;gap:8px;justify-content:space-between;align-items:center;font-size:9px;color:#e0be8b}
+.journey-hero-hud-bottom small{color:#a0aab0;font-size:9px;text-align:right}
+.journey-act-buttons{gap:12px}
+.journey-act-buttons button{min-width:105px;border-top:1px solid #a49a806e;justify-content:center;position:relative;flex-direction:column;text-align:center;gap:2px;background:transparent}
+.journey-act-buttons button:before{content:"";position:absolute;border:1px solid #c0b9a8;border-radius:100%;background:#02070c;width:11px;height:11px;top:-7px;left:calc(50% - 6px)}
+.journey-act-buttons button.active{border-top-color:#efcb94;color:#f8e2bb}
+.journey-act-buttons button.active:before{background:#f0c98f;box-shadow:0 0 14px #e5bc8e}
+.journey-act-buttons button span{letter-spacing:.11em;text-transform:uppercase;font-size:10px}
+.journey-act-buttons button i{color:#bbad98;font-size:9px}
+.journey-footer{justify-content:center;text-align:center}
+.journey-footer span:first-child{position:absolute;left:clamp(20px,4vw,72px);max-width:300px;text-align:left;line-height:1.5}
+.journey-footer span:last-child{font-style:italic;letter-spacing:.18em;color:#e1cfb7}
+.journey-footer b{font-weight:500}
+@media(max-width:1100px){.journey-hero-hud{bottom:135px;width:275px}.journey-story{max-width:52vw}.journey-footer span:first-child{display:none}}
+@media(max-width:750px){.journey-stage{padding-top:18px}.journey-story{max-width:100%}.journey-opening-title{font-size:clamp(51px,11vw,82px)!important}.journey-hero-hud{bottom:151px;left:19px;right:auto;width:min(350px,calc(100% - 38px));padding:13px 17px}.journey-hero-hud-item{padding:7px 0}.journey-hero-hud-item strong{font-size:18px}.journey-hero-hud-header{padding-bottom:8px}.journey-hero-hud-bottom{padding-top:8px}.journey-story:has(.journey-opening-title) .journey-description{max-width:310px}.journey-opening-actions{margin-top:20px}.journey-opening-actions button{padding:13px 21px}.journey-bottom{padding-top:10px}.journey-act-buttons{gap:0}.journey-act-buttons button{min-width:0}.journey-wordmark small{font-size:7px;margin-left:20px}.journey-vignette{background:linear-gradient(180deg,#010307ef 0%,#010307aa 26%,#01030744 53%,#010307dc 100%) }}
+@media(max-width:430px){.journey-stage{padding-top:10px}.journey-opening-title{font-size:48px!important}.journey-story:has(.journey-opening-title) .journey-description{font-size:13px;line-height:1.55}.journey-opening-hint{display:none}.journey-hero-hud{bottom:136px}.journey-hero-hud-item strong{font-size:16px}.journey-act-buttons button span{font-size:9px}}
