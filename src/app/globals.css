@@ -141,3 +141,12 @@ body:before{opacity:.09}
 .mission-universe-shell footer{background:#04101acc}
 @media(max-width:650px){.mission-universe-shell .mission-hero{min-height:700px}.mission-universe-shell .mission-hero-vignette{background:linear-gradient(180deg,#01060fdd,#03131c9c 30%,transparent 58%,#010711ed)}.mission-hero-depth-label{right:15px;top:auto;bottom:124px;font-size:8px}.mission-universe-shell .panel{backdrop-filter:blur(7px)}.mission-universe-shell .panel:hover{transform:none}.mission-universe-shell .deep-preview{min-height:480px}}
 @media(prefers-reduced-motion:reduce){.mission-universe-shell .panel,.mission-universe-shell .panel:hover{transform:none;transition:none}}
+
+
+/* Quiet project signature at the end of the cosmic journey. */
+.mission-footer{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-top:32px;padding:28px 8px 36px;border-top:1px solid #37647d65;background:linear-gradient(180deg,#030a15a0,#020711ed);font-size:12px}
+.mission-footer-brand{font-size:13px;font-weight:800;letter-spacing:.17em}
+.mission-footer-credit{font-size:11px;font-weight:400;color:#a7bac9;letter-spacing:.06em}
+.mission-footer-credit strong{color:#efcb8c;font-weight:700}
+.mission-footer-credit span{padding:0 9px;color:#668ca7}
+@media(max-width:620px){.mission-footer{align-items:flex-start;flex-direction:column;gap:10px;padding:25px 9px 32px}.mission-footer-credit{font-size:10px}}
