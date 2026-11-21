@@ -81,7 +81,7 @@ export default function Journey(){
      <span className="journey-kicker">ARCHIVO CIENTÍFICO</span><h2 id="journey-method">Lo que sabemos. Lo que imaginamos.</h2>
      <p>Los datos de distancia y velocidad radial se obtienen de <strong>NASA/JPL Horizons</strong> para Voyager 1 (objeto -31) con observador geocéntrico (500@399). Son efemérides horarias, no telemetría en directo.</p>
      <p>Usamos <code>d = distancia aparente en km</code> y <code>t ≈ d / 299.792,458 km/s</code>. Esta aproximación congela la distancia y no calcula la posición futura de Voyager ni una intercepción física real.</p>
-     <p>El universo y la orientación de la sonda se representan artísticamente; no mantienen escala geométrica real. Un eco es exclusivamente una simulación educativa, conservada en el navegador, con recibo SHA-256 y CRC-32.</p>
+     <p>La nave utiliza el modelo GLB público <strong>Voyager Probe (B)</strong> de NASA Science cuando está disponible, con alternativa geométrica propia. La posición de cámara, orientación artística y distancias visuales no reproducen una vista real a escala. Un eco es una simulación educativa conservada en el navegador, con SHA-256 y CRC-32.</p><p><a href="https://science.nasa.gov/3d-resources/voyager-probe-b/" target="_blank" rel="noopener noreferrer">Modelo 3D NASA Science ↗</a></p>
      <a href="https://ssd.jpl.nasa.gov/horizons/" target="_blank" rel="noopener noreferrer">Consultar Horizons (NASA/JPL) ↗</a>
      {telemetryError&&<p className="journey-error">La última consulta de la fuente científica no está disponible.</p>}
    </section></div>}
