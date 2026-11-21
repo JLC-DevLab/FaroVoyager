@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
 import * as THREE from "three";
+import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
 
 type Props={className?:string;interactive?:boolean;progress?:number|null;act?:number};
 const gold=0xd4b177,steel=0xb2bdc7;
@@ -105,7 +106,31 @@ export default function Voyager3DScene({className="",interactive=false,progress=
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.innerWidth<650?1.25:1.65));renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;
   renderer.setClearColor(0x020713,0);host.appendChild(renderer.domElement);
-  const voyager=createVoyager();voyager.position.set(2.1,-.3,0);voyager.scale.setScalar(1.11);scene.add(voyager);
+  let voyager=createVoyager();voyager.position.set(2.1,-.3,0);voyager.scale.setScalar(1.11);scene.add(voyager);
+  let officialModelLoaded=false;
+  // The NASA GLB has substantially more accurate geometry than the procedural fallback.
+  const glbLoader=new GLTFLoader();
+  glbLoader.load("/api/voyager-model",(asset)=>{
+   if(disposed)return;
+   const nasaScene=asset.scene;
+   const bounds=new THREE.Box3().setFromObject(nasaScene);
+   const dimensions=bounds.getSize(new THREE.Vector3());
+   if(!Number.isFinite(dimensions.length())||dimensions.length()===0)return;
+   const center=bounds.getCenter(new THREE.Vector3());
+   nasaScene.position.sub(center);
+   const model=new THREE.Group();
+   model.add(nasaScene);
+   model.scale.setScalar(8.7/Math.max(dimensions.x,dimensions.y,dimensions.z));
+   model.position.set(2.2,-.15,0);
+   model.rotation.set(-.23,.38,.11);
+   scene.remove(voyager);
+   voyager.traverse(obj=>{if(obj instanceof THREE.Mesh){obj.geometry.dispose();const materials=Array.isArray(obj.material)?obj.material:[obj.material];for(const mat of materials)mat.dispose();}});
+   voyager=model;
+   officialModelLoaded=true;
+   scene.add(voyager);
+   host.dataset.model="nasa";
+  },undefined,()=>{if(!disposed)host.dataset.model="procedural";});
+
   const lowPower=window.innerWidth<650;
   const farStars=stars(lowPower?750:2200,230,.82);const nearStars=stars(lowPower?250:800,115,.33);scene.add(farStars,nearStars);
   const earthTex=makeEarthTexture();
@@ -139,10 +164,10 @@ export default function Voyager3DScene({className="",interactive=false,progress=
   const frame=()=>{
    if(disposed)return;
    const t=clock.getElapsedTime();
-   voyager.rotation.y=-.28+dragX+(reduced?0:Math.sin(t*.12)*.11);
-   voyager.rotation.x=-.14+dragY+(reduced?0:Math.sin(t*.17)*.035);
-   voyager.position.y=-.3+(reduced?0:Math.sin(t*.22)*.09)+(interactive?0:pageScroll*.75);
-   voyager.position.x=2.1+(interactive?0:pageScroll*1.8);
+   voyager.rotation.y=(officialModelLoaded?.38:-.28)+dragX+(reduced?0:Math.sin(t*.12)*.11);
+   voyager.rotation.x=(officialModelLoaded?-.23:-.14)+dragY+(reduced?0:Math.sin(t*.17)*.035);
+   voyager.position.y=(officialModelLoaded?-.15:-.3)+(reduced?0:Math.sin(t*.22)*.09)+(interactive?0:pageScroll*.75);
+   voyager.position.x=(officialModelLoaded?2.2:2.1)+(interactive?0:pageScroll*1.8);
    const index=Math.max(0,Math.min(3,Math.floor(actRef.current)));
    const speed=reduced?.18:.035;
    camera.position.lerp(positions[index],speed);
