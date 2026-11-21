@@ -78,3 +78,39 @@
 .deep-preview p{max-width:445px}
 @media(max-width:800px){.deep-preview-dish{width:100%;height:78%;top:0;right:0;opacity:.82}.deep-preview-content{background:linear-gradient(0deg,#020a13 12%,#071522e8 48%,transparent 100%);width:100%}.deep-three-stage{min-height:100vh}.deep-centerwords{margin:19vh auto 24vh}.deep-cinematic-vignette{box-shadow:inset 0 0 90px #020713ae}}
 @media(prefers-reduced-motion:reduce){.voyager-webgl canvas{animation:none}}
+
+
+/* v0.7: one continuous mission, visible 3D, guided scientific interpretation */
+.site-shell{max-width:1680px}
+.mission-topbar{position:relative;z-index:3;min-height:78px}
+.mission-mode-label{color:#8baec1;font-size:11px;letter-spacing:.17em}
+.mission-header-cta{background:#112d3d;border:1px solid #367895;color:#a9e6f4;font-size:11px;letter-spacing:.11em;padding:11px 16px;white-space:nowrap}
+.mission-header-cta:hover{background:#194358}
+.mission-hero{position:relative;min-height:clamp(520px,70vh,850px);background:radial-gradient(ellipse at 65% 45%,#204462 0%,#081425 48%,#030812 80%);border-bottom:1px solid #28536b;overflow:hidden;isolation:isolate}
+.mission-hero-canvas{position:absolute;inset:0;z-index:-2}
+.mission-hero-canvas .voyager-webgl{min-height:100%;height:100%}
+.mission-hero-vignette{position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(90deg,#020a14ec 0%,#020b18c9 22%,#03121d36 53%,transparent 85%),linear-gradient(0deg,#020a14e0 0%,transparent 27%,transparent 80%,#0107115c 100%)}
+.mission-hero-text{position:relative;pointer-events:none;max-width:720px;padding:clamp(75px,10vh,135px) 0 150px clamp(20px,4vw,70px);text-shadow:0 5px 26px #010713}
+.mission-hero-text h1{font-size:clamp(54px,6vw,102px);margin:16px 0 20px}
+.mission-hero-text p{font-size:clamp(15px,1.5vw,20px);line-height:1.7;max-width:495px;color:#c8d8e5}
+.mission-primary-cta{display:inline-flex;gap:14px;align-items:center;margin-top:22px;background:linear-gradient(120deg,#f4d49a,#bb9152);color:#06121e;font-size:12px;letter-spacing:.08em;font-weight:800;padding:17px 20px;text-shadow:none;pointer-events:auto}
+.mission-primary-cta:hover{filter:brightness(1.15)}
+.mission-secondary-line{display:block;margin-top:17px;font-size:11px;color:#8eafc3;letter-spacing:.03em}
+.mission-hero-stat{position:absolute;bottom:21px;right:clamp(20px,4vw,65px);display:flex;flex-direction:column;align-items:flex-end;gap:3px;text-shadow:0 3px 18px #000}
+.mission-hero-stat span{font-size:10px;letter-spacing:.17em;color:#8dcfe6}
+.mission-hero-stat strong{font-size:clamp(17px,2.1vw,30px);font-variant-numeric:tabular-nums;color:#f3d296}
+.mission-hero-stat small{color:#a1b9c8;font-size:10px}
+.hero-3d-loading{position:absolute;inset:0;display:grid;place-items:center;color:#a6c3d9;font-size:12px;letter-spacing:.12em}
+.mission-flow-title{display:flex;gap:18px;align-items:center;margin:30px 0 14px;padding-left:4px}
+.mission-flow-title>span{color:#daba7c;font-size:12px;border:1px solid #706047;min-width:42px;height:42px;display:grid;place-items:center;border-radius:50%;font-weight:700}
+.mission-flow-title strong{font-size:clamp(18px,2.1vw,26px);letter-spacing:-.02em}
+.mission-flow-title p{font-size:13px;color:#9cacc3;margin:3px 0 0}
+.science-verified{display:flex;justify-content:space-between;gap:12px;margin-top:9px;color:#7fbbcf;font-size:10px}
+.science-explainer{margin:16px 0 27px;border:1px solid #23546b;background:#081a2a;max-width:100%}
+.science-explainer summary{cursor:pointer;padding:18px 22px;color:#d8ecf4;font-size:14px;font-weight:700}
+.science-explainer summary span{float:right;color:#b4a178;font-weight:400;font-size:10px;letter-spacing:.1em}
+.science-explainer>div{padding:0 22px 18px;max-width:1050px}
+.science-explainer p{color:#adc4d6;line-height:1.65;font-size:13px}
+.science-explainer code{color:#f0ca84;font-family:ui-monospace,monospace}
+@media(max-width:850px){.mission-mode-label{display:none}.mission-hero{min-height:620px}.mission-hero-text{padding-top:65px;max-width:95%}.mission-hero-vignette{background:linear-gradient(90deg,#020a14da,#020a1477 50%,transparent 100%),linear-gradient(0deg,#020a14fa,transparent 52%)}.mission-hero-stat{right:20px}}
+@media(max-width:620px){.mission-topbar .brand{font-size:16px}.mission-topbar .mission-header-cta{font-size:9px;padding:10px}.mission-topbar{flex-wrap:nowrap}.mission-hero{min-height:650px}.mission-hero-text{padding:40px 19px 0;max-width:100%}.mission-hero-text h1{font-size:clamp(47px,11vw,66px)}.mission-hero-text p{max-width:93%;font-size:15px}.mission-hero-vignette{background:linear-gradient(180deg,#020a14eb 0%,#020a1466 35%,transparent 60%,#020a14e3 100%)}.mission-hero-stat{right:15px;bottom:21px;left:15px;align-items:flex-start}.mission-hero-stat strong{font-size:19px}.mission-flow-title{gap:11px;margin-top:26px}.mission-flow-title>span{min-width:34px;height:34px}.science-explainer summary span{display:block;float:none;margin-top:5px}}
