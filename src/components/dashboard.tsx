@@ -59,7 +59,9 @@ export default function Dashboard(){
  },[]);
  const liveProgress=echo?Math.max(0,Math.min(1,(now-Date.parse(echo.receipt.createdAtUtc))/(Date.parse(echo.receipt.estimatedCompletionUtc)-Date.parse(echo.receipt.createdAtUtc)))):0;
  const remaining=echo?Math.max(0,Math.floor((Date.parse(echo.receipt.estimatedCompletionUtc)-now)/1000)):0;
- return <div className="site-shell">
+ return <div className="site-shell mission-universe-shell">
+  <div className="mission-universe-backdrop" aria-hidden="true"><Voyager3DScene progress={echo?liveProgress:null}/></div>
+  <div className="mission-content-layer">
   <header className="topbar mission-topbar">
     <a className="brand" href="#inicio"><span className="brand-symbol">✦</span>FARO <em>VOYAGER</em></a>
     <span className="mission-mode-label">OBSERVATORIO DE ESPACIO PROFUNDO · v0.7</span>
@@ -67,14 +69,14 @@ export default function Dashboard(){
    </header>
   <main id="inicio">
    <section className="mission-hero" aria-label="Observatorio tridimensional de Voyager 1">
-    <div className="mission-hero-canvas"><Voyager3DScene interactive/></div>
+    <div className="mission-hero-depth-label" aria-hidden="true">VISUALIZACIÓN TRIDIMENSIONAL · NO A ESCALA</div>
     <div className="mission-hero-vignette" aria-hidden="true"/>
     <div className="mission-hero-text">
       <span className="eyebrow">UN OBSERVATORIO PARA LA INMENSIDAD</span>
       <h1>Un mensaje.<br/><span>Un día luz.</span></h1>
       <p>La última frontera es la distancia. Observa Voyager 1 en tres dimensiones y descubre cuánto tardaría la luz en alcanzar su lejanía.</p>
       <a className="mission-primary-cta" href="#crear">CREAR UN ECO SIMBÓLICO <span aria-hidden="true">↗</span></a>
-      <span className="mission-secondary-line">Arrastra para explorar la maqueta 3D · Ninguna señal se transmite</span>
+      <span className="mission-secondary-line">Desplázate para explorar el universo 3D · Ninguna señal se transmite</span>
     </div>
     <div className="mission-hero-stat">
      <span>VOYAGER 1 · DISTANCIA A LA TIERRA</span>
@@ -98,5 +100,6 @@ export default function Dashboard(){
   <DeepSpaceExperience telemetry={telemetry} echoProgress={echo?liveProgress:null} message={echo?.receipt.message??null}/>
   </main>
   <footer>FARO <span>VOYAGER</span><small>SIMULACIÓN · EXPLORACIÓN · CIENCIA · DIVULGACIÓN ESPACIAL</small></footer>
+  </div>
  </div>;
 }
