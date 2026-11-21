@@ -114,3 +114,30 @@
 .science-explainer code{color:#f0ca84;font-family:ui-monospace,monospace}
 @media(max-width:850px){.mission-mode-label{display:none}.mission-hero{min-height:620px}.mission-hero-text{padding-top:65px;max-width:95%}.mission-hero-vignette{background:linear-gradient(90deg,#020a14da,#020a1477 50%,transparent 100%),linear-gradient(0deg,#020a14fa,transparent 52%)}.mission-hero-stat{right:20px}}
 @media(max-width:620px){.mission-topbar .brand{font-size:16px}.mission-topbar .mission-header-cta{font-size:9px;padding:10px}.mission-topbar{flex-wrap:nowrap}.mission-hero{min-height:650px}.mission-hero-text{padding:40px 19px 0;max-width:100%}.mission-hero-text h1{font-size:clamp(47px,11vw,66px)}.mission-hero-text p{max-width:93%;font-size:15px}.mission-hero-vignette{background:linear-gradient(180deg,#020a14eb 0%,#020a1466 35%,transparent 60%,#020a14e3 100%)}.mission-hero-stat{right:15px;bottom:21px;left:15px;align-items:flex-start}.mission-hero-stat strong{font-size:19px}.mission-flow-title{gap:11px;margin-top:26px}.mission-flow-title>span{min-width:34px;height:34px}.science-explainer summary span{display:block;float:none;margin-top:5px}}
+
+
+/* Faro Voyager v0.8 — one scrollable 3D observatory, never a maze of pages. */
+body{background:#020713}
+body:before{opacity:.09}
+.mission-universe-shell{isolation:isolate}
+.mission-universe-backdrop{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse at 62% 26%,#14314a 0%,#050e1e 46%,#01050c 85%);contain:layout paint}
+.mission-universe-backdrop .voyager-webgl{height:100%;min-height:100vh}
+.mission-content-layer{position:relative;z-index:1}
+.mission-universe-shell .mission-hero{background:transparent;min-height:clamp(570px,82vh,900px);border-bottom:1px solid #2a5a7455}
+.mission-universe-shell .mission-hero-vignette{background:linear-gradient(90deg,#020713dc 0%,#020713a3 28%,transparent 68%),linear-gradient(0deg,#020713e0 0%,transparent 35%,transparent 82%,#02071388 100%)}
+.mission-hero-depth-label{position:absolute;right:5%;top:7%;border-left:2px solid #d4ab6d77;padding:8px 15px;color:#9bbccc;font-size:10px;letter-spacing:.14em}
+.mission-universe-shell .mission-flow-title{position:relative;padding:15px 0;margin-top:42px;transform:translateZ(0)}
+.mission-universe-shell .mission-flow-title::after{content:"";position:absolute;left:20px;bottom:-13px;height:14px;width:1px;background:linear-gradient(#f0cf83,transparent);opacity:.6}
+.mission-universe-shell .upper-grid,.mission-universe-shell .lower-grid,.mission-universe-shell .trajectory,.mission-universe-shell .science-explainer,.mission-universe-shell .deep-preview{position:relative}
+.mission-universe-shell .panel{background:linear-gradient(137deg,#0a2032e8,#071322e3);border:1px solid #3d799873;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 25px 65px #0006,inset 0 1px 0 #b0e7ff19;transition:border-color .32s ease,transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s ease}
+.mission-universe-shell .panel:hover{border-color:#79d1ee91;transform:translateY(-3px);box-shadow:0 28px 75px #0008,inset 0 1px 0 #a0eaff25}
+.mission-universe-shell .panel-label{color:#8ce0f5}
+.mission-universe-shell .science-explainer{background:#081725e8;backdrop-filter:blur(12px)}
+.mission-universe-shell .deep-preview{background:linear-gradient(90deg,#040c19dc,#081c2a77),radial-gradient(ellipse at 76% 50%,#1d4b67,#020713 75%);backdrop-filter:blur(2px);min-height:520px}
+.mission-universe-shell .deep-preview:before{opacity:.14}
+.mission-universe-shell .deep-preview-dish{pointer-events:none}
+.mission-universe-shell .deep-launch,.mission-universe-shell .mission-primary-cta{box-shadow:0 0 28px #ecc37c30}
+.mission-universe-shell .mission-topbar{background:#020913a1;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.mission-universe-shell footer{background:#04101acc}
+@media(max-width:650px){.mission-universe-shell .mission-hero{min-height:700px}.mission-universe-shell .mission-hero-vignette{background:linear-gradient(180deg,#01060fdd,#03131c9c 30%,transparent 58%,#010711ed)}.mission-hero-depth-label{right:15px;top:auto;bottom:124px;font-size:8px}.mission-universe-shell .panel{backdrop-filter:blur(7px)}.mission-universe-shell .panel:hover{transform:none}.mission-universe-shell .deep-preview{min-height:480px}}
+@media(prefers-reduced-motion:reduce){.mission-universe-shell .panel,.mission-universe-shell .panel:hover{transform:none;transition:none}}
