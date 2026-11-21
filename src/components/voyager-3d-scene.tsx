@@ -114,8 +114,8 @@ export default function Voyager3DScene({className="",interactive=false,progress=
   const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(.685,36,24),new THREE.MeshBasicMaterial({color:0x51b7ff,transparent:true,opacity:.16,side:THREE.BackSide}));atmosphere.position.copy(earth.position);scene.add(atmosphere);
   const solarMap=solarCorona();
   let sunSprite:THREE.Sprite|null=null;
-  if(solarMap){sunSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:solarMap,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));sunSprite.position.set(-22,12,-45);sunSprite.scale.set(33,33,1);scene.add(sunSprite);}
-  const sunlight=new THREE.DirectionalLight(0xffdfab,5.2);sunlight.position.set(-12,10,8);scene.add(sunlight);
+  if(solarMap){sunSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:solarMap,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));sunSprite.position.set(19,12,-45);sunSprite.scale.set(33,33,1);scene.add(sunSprite);}
+  const sunlight=new THREE.DirectionalLight(0xffdfab,5.2);sunlight.position.set(13,10,8);scene.add(sunlight);
   const bounce=new THREE.DirectionalLight(0x81b7e6,1.15);bounce.position.set(5,-3,-5);scene.add(bounce);
   scene.add(new THREE.AmbientLight(0x7586ad,.33));
   const glow=new THREE.PointLight(0x78bfff,32,25);glow.position.set(-6,3,4);scene.add(glow);
@@ -125,7 +125,9 @@ export default function Voyager3DScene({className="",interactive=false,progress=
   const observer=new ResizeObserver(resize);observer.observe(host);resize();
   let pageScroll=0;const trackScroll=()=>{const max=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);pageScroll=Math.min(1,Math.max(0,window.scrollY/max));};
   if(!interactive){window.addEventListener("scroll",trackScroll,{passive:true});trackScroll();}
-  let pointerDown=false,oldX=0,oldY=0,dragX=0,dragY=0;
+  let pointerDown=false,oldX=0,oldY=0,dragX=0,dragY=0,mouseX=0,mouseY=0;
+  const onGlobalPointer=(e:PointerEvent)=>{if(e.pointerType!=="mouse")return;mouseX=(e.clientX/window.innerWidth-.5)*2;mouseY=(e.clientY/window.innerHeight-.5)*2;};
+  window.addEventListener("pointermove",onGlobalPointer,{passive:true});
   const onDown=(e:PointerEvent)=>{if(!interactive)return;pointerDown=true;oldX=e.clientX;oldY=e.clientY;host.setPointerCapture(e.pointerId);};
   const onMove=(e:PointerEvent)=>{if(!pointerDown)return;dragX=Math.max(-.75,Math.min(.75,dragX+(e.clientX-oldX)*.004));dragY=Math.max(-.35,Math.min(.35,dragY+(e.clientY-oldY)*.004));oldX=e.clientX;oldY=e.clientY;};
   const onUp=()=>{pointerDown=false;};
@@ -145,6 +147,7 @@ export default function Voyager3DScene({className="",interactive=false,progress=
    const speed=reduced?.18:.035;
    camera.position.lerp(positions[index],speed);
    aim.lerp(foci[index],speed);
+   if(!reduced){camera.position.x+=mouseX*.003;camera.position.y-=mouseY*.002;}
    camera.lookAt(aim);
    earth.rotation.y=reduced?0:t*.025;
    if(!reduced){farStars.rotation.y=t*.00014;nearStars.rotation.y=-t*.00026;if(sunSprite)sunSprite.material.opacity=.93+Math.sin(t*.5)*.045;}
@@ -156,7 +159,7 @@ export default function Voyager3DScene({className="",interactive=false,progress=
   frame();
   const canvas=renderer.domElement;const onLoss=(event:Event)=>{event.preventDefault();setFailed(true);};
   canvas.addEventListener("webglcontextlost",onLoss);
-  return ()=>{disposed=true;cancelAnimationFrame(raf);observer.disconnect();host.removeEventListener("pointerdown",onDown);host.removeEventListener("pointermove",onMove);host.removeEventListener("pointerup",onUp);host.removeEventListener("pointercancel",onUp);window.removeEventListener("scroll",trackScroll);canvas.removeEventListener("webglcontextlost",onLoss);
+  return ()=>{disposed=true;cancelAnimationFrame(raf);observer.disconnect();host.removeEventListener("pointerdown",onDown);host.removeEventListener("pointermove",onMove);host.removeEventListener("pointerup",onUp);host.removeEventListener("pointercancel",onUp);window.removeEventListener("scroll",trackScroll);window.removeEventListener("pointermove",onGlobalPointer);canvas.removeEventListener("webglcontextlost",onLoss);
    scene.traverse(obj=>{if(obj instanceof THREE.Mesh||obj instanceof THREE.Points){obj.geometry.dispose();const mats=Array.isArray(obj.material)?obj.material:[obj.material];for(const m of mats)m.dispose();}});earthTex?.dispose();solarMap?.dispose();renderer.dispose();renderer.forceContextLoss();canvas.remove();
   };
  },[interactive]);
