@@ -315,7 +315,9 @@ html,body{min-height:100%;background:#01050d}
 
 /* FARO VOYAGER EXPLORER 3D — interactive full-frame cosmos */
 .journey-root:has(.journey-universe-interactive){min-height:100dvh;background:#010308}
-.journey-universe-interactive{pointer-events:auto;z-index:-2}
+.journey-universe-interactive{pointer-events:auto;z-index:0}
+.journey-root:has(.journey-universe-interactive) .journey-vignette{z-index:1}
+.journey-root:has(.journey-universe-interactive) .journey-header{z-index:4}
 .journey-universe-interactive .voyager-webgl,
 .journey-universe-interactive .voyager-webgl canvas{pointer-events:auto!important;touch-action:none;cursor:grab}
 .journey-universe-interactive .voyager-webgl canvas:active{cursor:grabbing}
