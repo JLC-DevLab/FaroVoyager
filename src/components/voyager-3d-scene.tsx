@@ -165,13 +165,10 @@ export default function Voyager3DScene({className="",interactive=false,progress=
   const observer=new ResizeObserver(resize);observer.observe(host);resize();
   let pageScroll=0;const trackScroll=()=>{const max=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);pageScroll=Math.min(1,Math.max(0,window.scrollY/max));};
   if(!interactive){window.addEventListener("scroll",trackScroll,{passive:true});trackScroll();}
-  let pointerDown=false,oldX=0,oldY=0,dragX=0,dragY=0,mouseX=0,mouseY=0;
+  // OrbitControls owns dragging and pinch zoom; mouse drift remains visual-only.
+  const dragX=0,dragY=0;let mouseX=0,mouseY=0;
   const onGlobalPointer=(e:PointerEvent)=>{if(e.pointerType!=="mouse")return;mouseX=(e.clientX/window.innerWidth-.5)*2;mouseY=(e.clientY/window.innerHeight-.5)*2;};
   window.addEventListener("pointermove",onGlobalPointer,{passive:true});
-  const onDown=(e:PointerEvent)=>{if(true)return;pointerDown=true;oldX=e.clientX;oldY=e.clientY;host.setPointerCapture(e.pointerId);};
-  const onMove=(e:PointerEvent)=>{if(!pointerDown)return;dragX=Math.max(-.75,Math.min(.75,dragX+(e.clientX-oldX)*.004));dragY=Math.max(-.35,Math.min(.35,dragY+(e.clientY-oldY)*.004));oldX=e.clientX;oldY=e.clientY;};
-  const onUp=()=>{pointerDown=false;};
-  host.addEventListener("pointerdown",onDown);host.addEventListener("pointermove",onMove);host.addEventListener("pointerup",onUp);host.addEventListener("pointercancel",onUp);
   const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;const clock=new THREE.Clock();
   const positions=[new THREE.Vector3(.0,.5,10.4),new THREE.Vector3(-2,.3,23),new THREE.Vector3(1.2,.5,8.5),new THREE.Vector3(-.6,.3,14)];
   const foci=[new THREE.Vector3(.4,0,0),new THREE.Vector3(-1,-.4,-7),new THREE.Vector3(1.6,0,0),new THREE.Vector3(.2,0,-1)];
@@ -213,7 +210,7 @@ export default function Voyager3DScene({className="",interactive=false,progress=
   frame();
   const canvas=renderer.domElement;const onLoss=(event:Event)=>{event.preventDefault();setFailed(true);};
   canvas.addEventListener("webglcontextlost",onLoss);
-  return ()=>{disposed=true;cancelAnimationFrame(raf);observer.disconnect();host.removeEventListener("pointerdown",onDown);host.removeEventListener("pointermove",onMove);host.removeEventListener("pointerup",onUp);host.removeEventListener("pointercancel",onUp);window.removeEventListener("scroll",trackScroll);window.removeEventListener("pointermove",onGlobalPointer);canvas.removeEventListener("webglcontextlost",onLoss);
+  return ()=>{disposed=true;cancelAnimationFrame(raf);observer.disconnect();window.removeEventListener("scroll",trackScroll);window.removeEventListener("pointermove",onGlobalPointer);canvas.removeEventListener("webglcontextlost",onLoss);
    controls.dispose();
    scene.traverse(obj=>{if(obj instanceof THREE.Mesh||obj instanceof THREE.Points){obj.geometry.dispose();const mats=Array.isArray(obj.material)?obj.material:[obj.material];for(const m of mats)m.dispose();}});earthTex?.dispose();solarMap?.dispose();draco.dispose();renderer.dispose();renderer.forceContextLoss();canvas.remove();
   };
