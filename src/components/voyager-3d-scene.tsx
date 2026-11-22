@@ -3,8 +3,10 @@ import {useEffect,useRef,useState} from "react";
 import * as THREE from "three";
 import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
 import {DRACOLoader} from "three/addons/loaders/DRACOLoader.js";
+import {OrbitControls} from "three/addons/controls/OrbitControls.js";
 
-type Props={className?:string;interactive?:boolean;progress?:number|null;act?:number};
+type FocusTarget="voyager"|"earth"|"sun";
+type Props={className?:string;interactive?:boolean;progress?:number|null;act?:number;focus?:FocusTarget};
 const gold=0xd4b177,steel=0xb2bdc7;
 function beam(a:THREE.Vector3,b:THREE.Vector3,r:number,material:THREE.Material){
  const d=new THREE.Vector3().subVectors(b,a),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),8),material);
@@ -94,19 +96,26 @@ function solarCorona(){
  const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;return tex;
 }
 
-export default function Voyager3DScene({className="",interactive=false,progress=null,act=2}:Props){
- const mount=useRef<HTMLDivElement|null>(null);const progressRef=useRef(progress);const actRef=useRef(act);const [failed,setFailed]=useState(false);
+export default function Voyager3DScene({className="",interactive=false,progress=null,act=2,focus="voyager"}:Props){
+ const mount=useRef<HTMLDivElement|null>(null);const progressRef=useRef(progress);const actRef=useRef(act);const focusRef=useRef<FocusTarget>(focus);const [failed,setFailed]=useState(false);
  useEffect(()=>{progressRef.current=progress;},[progress]);
  useEffect(()=>{actRef.current=act;},[act]);
+ useEffect(()=>{focusRef.current=focus;},[focus]);
  useEffect(()=>{
   const host=mount.current;if(!host)return;
   let renderer:THREE.WebGLRenderer;let disposed=false;let raf=0;
   try{renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:"high-performance"});}catch{queueMicrotask(()=>setFailed(true));return;}
   const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x020813,.00055);
   const camera=new THREE.PerspectiveCamera(40,1,.1,1000);camera.position.set(0,.3,10);camera.lookAt(.8,0,0);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.innerWidth<650?1.25:1.65));renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.innerWidth<650?1.35:1.8));renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;
   renderer.setClearColor(0x020713,0);host.appendChild(renderer.domElement);
+  const controls=new OrbitControls(camera,renderer.domElement);
+  controls.enabled=interactive;controls.enableDamping=true;controls.dampingFactor=.055;controls.enablePan=false;
+  controls.rotateSpeed=.58;controls.zoomSpeed=.8;controls.minDistance=2.7;controls.maxDistance=160;
+  controls.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN};
+  renderer.domElement.style.touchAction=interactive?"none":"auto";
+  let activeFocus:FocusTarget|null=null;
   let voyager=createVoyager();voyager.position.set(2.1,-.3,0);voyager.scale.setScalar(1.11);scene.add(voyager);
   let officialModelLoaded=false;
   // The NASA GLB has substantially more accurate geometry than the procedural fallback.
@@ -159,7 +168,7 @@ export default function Voyager3DScene({className="",interactive=false,progress=
   let pointerDown=false,oldX=0,oldY=0,dragX=0,dragY=0,mouseX=0,mouseY=0;
   const onGlobalPointer=(e:PointerEvent)=>{if(e.pointerType!=="mouse")return;mouseX=(e.clientX/window.innerWidth-.5)*2;mouseY=(e.clientY/window.innerHeight-.5)*2;};
   window.addEventListener("pointermove",onGlobalPointer,{passive:true});
-  const onDown=(e:PointerEvent)=>{if(!interactive)return;pointerDown=true;oldX=e.clientX;oldY=e.clientY;host.setPointerCapture(e.pointerId);};
+  const onDown=(e:PointerEvent)=>{if(true)return;pointerDown=true;oldX=e.clientX;oldY=e.clientY;host.setPointerCapture(e.pointerId);};
   const onMove=(e:PointerEvent)=>{if(!pointerDown)return;dragX=Math.max(-.75,Math.min(.75,dragX+(e.clientX-oldX)*.004));dragY=Math.max(-.35,Math.min(.35,dragY+(e.clientY-oldY)*.004));oldX=e.clientX;oldY=e.clientY;};
   const onUp=()=>{pointerDown=false;};
   host.addEventListener("pointerdown",onDown);host.addEventListener("pointermove",onMove);host.addEventListener("pointerup",onUp);host.addEventListener("pointercancel",onUp);
@@ -174,23 +183,38 @@ export default function Voyager3DScene({className="",interactive=false,progress=
    voyager.rotation.x=(officialModelLoaded?-.23:-.14)+dragY+(reduced?0:Math.sin(t*.17)*.035);
    voyager.position.y=(officialModelLoaded?-.15:-.3)+(reduced?0:Math.sin(t*.22)*.09)+(interactive?0:pageScroll*.75);
    voyager.position.x=(officialModelLoaded?2.2:2.1)+(interactive?0:pageScroll*1.8);
-   const index=Math.max(0,Math.min(3,Math.floor(actRef.current)));
-   const speed=reduced?.18:.035;
-   camera.position.lerp(positions[index],speed);
-   aim.lerp(foci[index],speed);
-   if(!reduced){camera.position.x+=mouseX*.003;camera.position.y-=mouseY*.002;}
-   camera.lookAt(aim);
+   if(interactive){
+    const selected=focusRef.current;
+    if(selected!==activeFocus){
+     const target=selected==="voyager"?new THREE.Vector3(2.15,-.1,0):selected==="earth"?earth.position.clone():new THREE.Vector3(19,12,-45);
+     const distance=selected==="voyager"?12:selected==="earth"?5.7:24;
+     controls.target.copy(target);
+     camera.position.copy(target).add(new THREE.Vector3(distance*.4,distance*.15,distance));
+     camera.lookAt(target);
+     activeFocus=selected;
+     controls.saveState();
+    }
+    controls.update();
+   }else{
+    const index=Math.max(0,Math.min(3,Math.floor(actRef.current)));
+    const speed=reduced?.18:.035;
+    camera.position.lerp(positions[index],speed);
+    aim.lerp(foci[index],speed);
+    if(!reduced){camera.position.x+=mouseX*.003;camera.position.y-=mouseY*.002;}
+    camera.lookAt(aim);
+   }
    earth.rotation.y=reduced?0:t*.025;
    if(!reduced){farStars.rotation.y=t*.00014;nearStars.rotation.y=-t*.00026;if(sunSprite)sunSprite.material.opacity=.93+Math.sin(t*.5)*.045;}
    progressOrb.visible=progressRef.current!==null;
    if(progressRef.current!==null){progressOrb.position.set(-7+Math.max(0,Math.min(1,progressRef.current))*8,.9,1.8);}
    if(!document.hidden)renderer.render(scene,camera);
-   if(!reduced||interactive)raf=requestAnimationFrame(frame);
+   raf=requestAnimationFrame(frame);
   };
   frame();
   const canvas=renderer.domElement;const onLoss=(event:Event)=>{event.preventDefault();setFailed(true);};
   canvas.addEventListener("webglcontextlost",onLoss);
   return ()=>{disposed=true;cancelAnimationFrame(raf);observer.disconnect();host.removeEventListener("pointerdown",onDown);host.removeEventListener("pointermove",onMove);host.removeEventListener("pointerup",onUp);host.removeEventListener("pointercancel",onUp);window.removeEventListener("scroll",trackScroll);window.removeEventListener("pointermove",onGlobalPointer);canvas.removeEventListener("webglcontextlost",onLoss);
+   controls.dispose();
    scene.traverse(obj=>{if(obj instanceof THREE.Mesh||obj instanceof THREE.Points){obj.geometry.dispose();const mats=Array.isArray(obj.material)?obj.material:[obj.material];for(const m of mats)m.dispose();}});earthTex?.dispose();solarMap?.dispose();draco.dispose();renderer.dispose();renderer.forceContextLoss();canvas.remove();
   };
  },[interactive]);
