@@ -343,3 +343,7 @@ html,body{min-height:100%;background:#01050d}
 @media(max-width:650px){.explorer-mode-switch{margin:5px 12px 0;max-width:calc(100% - 24px)}.explorer-mode-switch button{font-size:9px;padding:10px 9px;letter-spacing:.04em}.explorer-ui{max-width:100%;justify-content:flex-start;padding:4vh 19px 10vh}.explorer-ui h1{font-size:clamp(37px,10vw,58px);max-width:270px}.explorer-ui p{font-size:13px;max-width:270px;line-height:1.5}.explorer-eyebrow{font-size:9px}.explorer-hint{max-width:265px;font-size:9px}.explorer-focus{gap:6px;margin:12px 0}.explorer-focus button{padding:10px 10px;font-size:9px}.explorer-object-label{font-size:9px}.journey-root:has(.journey-universe-interactive) .journey-vignette{background:linear-gradient(180deg,#010308b0,transparent 45%,#010308b0)}}
 @media(max-height:550px) and (min-width:651px){.explorer-ui{padding-top:10px;padding-bottom:10px}.explorer-ui h1{font-size:42px;margin-bottom:5px}.explorer-ui p{margin:0}.explorer-focus{margin:10px 0}.explorer-hint{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.explorer-mode-switch button{transition:none}}
+
+/* Pale Blue Dot release: understated caption without obscuring the star field. */
+.explorer-scale-note{display:block;max-width:400px;margin-top:21px;color:#839bab;font-size:9px;letter-spacing:.09em;line-height:1.6;text-shadow:0 2px 8px #000}
+@media(max-width:650px){.explorer-scale-note{max-width:270px;margin-top:9px;font-size:8px}}
