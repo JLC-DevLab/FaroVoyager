@@ -4,6 +4,8 @@ import dynamic from "next/dynamic";
 import type {VoyagerTelemetry} from "@/lib/horizons";
 import {createBrowserEcho,getBrowserEcho,downloadBrowserReceipt,verifyBrowserEcho,type BrowserEcho} from "@/lib/local-echo";
 const Space=dynamic(()=>import("@/components/voyager-3d-scene"),{ssr:false,loading:()=> <div className="journey-loading">Preparando el universo…</div>});
+type ExplorerMode="explore"|"guided"|"science";
+type ExplorerFocus="voyager"|"earth"|"sun";
 const titles=["Un mensaje.\nUn día luz.","La inmensidad","La viajera","Un mensaje al infinito"];
 const descriptions=[
  "Una pequeña nave, una Tierra casi invisible y la distancia más extraordinaria que podemos imaginar. Comienza el viaje hacia Voyager 1.",
@@ -14,6 +16,7 @@ const descriptions=[
 const fmt=(n:number)=>new Intl.NumberFormat("es-ES",{maximumFractionDigits:0}).format(n);
 const duration=(seconds:number)=>{const s=Math.max(0,Math.round(seconds));return `${Math.floor(s/3600)} h ${String(Math.floor(s%3600/60)).padStart(2,"0")} min ${String(s%60).padStart(2,"0")} s`;};
 export default function Journey(){
+ const [mode,setMode]=useState<ExplorerMode>("explore"),[focus,setFocus]=useState<ExplorerFocus>("voyager");
  const [act,setAct]=useState(0),[telemetry,setTelemetry]=useState<VoyagerTelemetry|null>(null),[telemetryError,setTelemetryError]=useState(false),[loading,setLoading]=useState(true),[now,setNow]=useState(Date.now());
  const [modelState,setModelState]=useState<"loading"|"nasa"|"procedural">("loading");
  const [message,setMessage]=useState("Que nunca dejemos de explorar."),[echo,setEcho]=useState<BrowserEcho|null>(null),[sending,setSending]=useState(false),[sendError,setSendError]=useState(""),[info,setInfo]=useState(false);
@@ -25,13 +28,30 @@ export default function Journey(){
  useEffect(()=>{const handler=(e:KeyboardEvent)=>{if(e.key==="Escape"){setInfo(false);return;}if(e.target instanceof HTMLTextAreaElement||e.target instanceof HTMLInputElement)return;if(e.key==="ArrowRight"||e.key==="PageDown")setAct(x=>Math.min(3,x+1));if(e.key==="ArrowLeft"||e.key==="PageUp")setAct(x=>Math.max(0,x-1));};window.addEventListener("keydown",handler);return()=>window.removeEventListener("keydown",handler);},[]);
  const create=async()=>{if(!telemetry||sending)return;setSending(true);setSendError("");try{const saved=await createBrowserEcho(message,telemetry);setEcho(saved);window.history.replaceState(null,"",`/?echo=${encodeURIComponent(saved.receipt.echoId)}`);}catch(e){setSendError(e instanceof Error?e.message:"No se pudo crear el eco");}finally{setSending(false);}};
  return <div className="journey-root">
-   <div className="journey-universe" aria-hidden="true"><Space act={act} progress={progress}/></div>
+   <div className={`journey-universe ${mode==="explore"?"journey-universe-interactive":""}`}><Space act={act} progress={progress} interactive={mode==="explore"} focus={focus}/></div>
    <div className="journey-vignette" aria-hidden="true"/>
    <header className="journey-header">
      <div className="journey-wordmark"><span>✦</span> FARO <em>VOYAGER</em><small>OBSERVATORIO INTERESTELAR</small></div>
-     <div className="journey-header-right"><span className="journey-signal">● &nbsp; NASA/JPL HORIZONS</span><button className="journey-icon-button" onClick={()=>setInfo(true)} aria-label="Consultar fuentes y metodología">ⓘ <span>CIENCIA</span></button></div>
+     <div className="journey-header-right"><span className="journey-signal">● &nbsp; NASA/JPL HORIZONS</span><button className="journey-icon-button" onClick={()=>setInfo(true)} aria-label="Consultar fuentes y metodología">ⓘ <span>FUENTES</span></button></div>
    </header>
-   <main className="journey-stage" aria-live="polite">
+   <nav className="explorer-mode-switch" aria-label="Modos del observatorio">
+     <button type="button" className={mode==="explore"?"active":""} onClick={()=>setMode("explore")} aria-pressed={mode==="explore"}>✦ EXPLORAR</button>
+     <button type="button" className={mode==="guided"?"active":""} onClick={()=>setMode("guided")} aria-pressed={mode==="guided"}>◉ VIAJE GUIADO</button>
+     <button type="button" className={mode==="science"?"active":""} onClick={()=>{setMode("science");setAct(1);}} aria-pressed={mode==="science"}>⌁ OBSERVATORIO</button>
+   </nav>
+   {mode==="explore"&&<section className="explorer-ui" aria-label="Control de exploración espacial">
+     <div className="explorer-eyebrow">FARO VOYAGER / EXPLORER 3D</div>
+     <h1>El universo es tuyo.</h1>
+     <p>Gira la cámara, descubre la Tierra y acércate a la sonda que viaja hacia las estrellas.</p>
+     <div className="explorer-focus" role="group" aria-label="Objeto de enfoque">
+       <button className={focus==="voyager"?"active":""} onClick={()=>setFocus("voyager")} aria-pressed={focus==="voyager"}>VOYAGER 1</button>
+       <button className={focus==="earth"?"active":""} onClick={()=>setFocus("earth")} aria-pressed={focus==="earth"}>TIERRA</button>
+       <button className={focus==="sun"?"active":""} onClick={()=>setFocus("sun")} aria-pressed={focus==="sun"}>SOL</button>
+     </div>
+     <div className="explorer-hint">↻ ARRASTRA PARA ORBITAR <span>·</span> ± RUEDA O PINZA PARA ZOOM <span>·</span> DOS DEDOS EN MÓVIL</div>
+     <div className="explorer-object-label">{focus==="voyager"?"SONDA INTERESTELAR · LANZAMIENTO 1977":focus==="earth"?"PLANETA TIERRA · ORIGEN DE LA MISIÓN":"SOL · ESTRELLA DEL SISTEMA SOLAR"}</div>
+   </section>}
+   {mode!=="explore"&&<main className="journey-stage" aria-live="polite">
      <div key={act} className="journey-story">
        <div className="journey-kicker"><span className="journey-line"/> ACTO 0{act+1} <span className="journey-kicker-note">/ 04</span></div>
        <h1 className={act===0?"journey-opening-title":""}>{titles[act].split("\n").map((line,i)=><span key={line}>{i>0&&<br/>}{line}</span>)}</h1>
@@ -66,18 +86,18 @@ export default function Journey(){
            </div>}
        </div>}
      </div>
-   </main>
-   {act===0&&<aside className="journey-hero-hud" aria-label="Datos científicos de Voyager 1">
+   </main>}
+   {mode!=="explore"&&act===0&&<aside className="journey-hero-hud" aria-label="Datos científicos de Voyager 1">
       <div className="journey-hero-hud-header"><span aria-hidden="true">◉</span> TELEMETRÍA / VOYAGER 1</div>
       <div className="journey-hero-hud-item"><small>DISTANCIA APARENTE</small><strong>{telemetry?`${fmt(telemetry.distanceKm)} km`:loading?"CONSULTANDO…":"NO DISPONIBLE"}</strong></div>
       <div className="journey-hero-hud-item"><small>TIEMPO LUZ (d/c)</small><strong>{telemetry?duration(telemetry.geometricLightSecondsApprox):"—"}</strong></div>
       <div className="journey-hero-hud-model" aria-live="polite">{modelState==="nasa"?"✧ MODELO 3D OFICIAL NASA":modelState==="procedural"?"✧ MODELO 3D DE RESPALDO":"✧ CARGANDO MODELO 3D NASA"}</div>
       <div className="journey-hero-hud-bottom"><span>NASA / JPL HORIZONS</span><small>{telemetry?`${telemetry.observationUtc.slice(0,16).replace("T"," ")} UTC`:"SIN EFEMÉRIDE VALIDADA"}</small></div>
    </aside>}
-   <div className="journey-bottom">
+   {mode!=="explore"&&<div className="journey-bottom">
       <div className="journey-wayfinding"><span className="journey-tiny-label">NAVEGACIÓN</span><div className="journey-act-buttons">{titles.map((t,i)=><button key={t} className={act===i?"active":""} onClick={()=>setAct(i)} aria-current={act===i?"step":undefined} aria-label={`Acto ${i+1}: ${t}`}><i>0{i+1}</i><span>{["Origen","Distancia","Voyager","Tu eco"][i]}</span></button>)}</div></div>
       <div className="journey-transport"><button disabled={act===0} onClick={()=>setAct(v=>Math.max(0,v-1))} aria-label="Acto anterior">←</button><button onClick={()=>setAct(v=>v===3?0:v+1)}>{act===3?"VOLVER AL ORIGEN":"CONTINUAR EL VIAJE"} <span>→</span></button></div>
-   </div>
+   </div>}
    <footer className="journey-footer"><span>ESCENA ARTÍSTICA NO A ESCALA · DATOS CIENTÍFICOS NASA/JPL · SIN TRANSMISIONES REALES</span><span>Developed by <b>JLC</b> · All right reserved 2026</span></footer>
    {info&&<div className="journey-modal-backdrop" onClick={()=>setInfo(false)}><section className="journey-science-modal" role="dialog" aria-modal="true" aria-labelledby="journey-method" onClick={e=>e.stopPropagation()}>
      <button className="journey-modal-close" onClick={()=>setInfo(false)} aria-label="Cerrar explicación">×</button>
