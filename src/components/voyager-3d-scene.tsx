@@ -63,7 +63,7 @@ function stars(count:number,range:number,opacity:number){
  for(let i=0;i<count;i++){const theta=random()*Math.PI*2,phi=Math.acos(2*random()-1),r=range*(.6+.4*random());
  values[i*3]=r*Math.sin(phi)*Math.cos(theta);values[i*3+1]=r*Math.sin(phi)*Math.sin(theta);values[i*3+2]=r*Math.cos(phi);}
  const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(values,3));
- return new THREE.Points(geo,new THREE.PointsMaterial({color:0xcbdcff,size:.22,transparent:true,opacity,sizeAttenuation:true,depthWrite:false}));
+ return new THREE.Points(geo,new THREE.PointsMaterial({color:0xcbdcff,size:opacity>.5?1.8:1.05,transparent:true,opacity,sizeAttenuation:false,depthWrite:false}));
 }
 
 function makeEarthTexture(){
@@ -137,11 +137,12 @@ export default function Voyager3DScene({className="",interactive=false,progress=
   },undefined,()=>{if(!disposed){host.dataset.model="procedural";window.dispatchEvent(new CustomEvent("faro-voyager-model",{detail:"procedural"}));}});
 
   const lowPower=window.innerWidth<650;
-  const farStars=stars(lowPower?750:2200,230,.82);const nearStars=stars(lowPower?250:800,115,.33);scene.add(farStars,nearStars);
+  const farStars=stars(lowPower?1900:4800,230,.97);const nearStars=stars(lowPower?450:1100,115,.53);scene.add(farStars,nearStars);
   const earthTex=makeEarthTexture();
   const earthMaterial=new THREE.MeshStandardMaterial({color:0xa5d7ff,map:earthTex,metalness:0,roughness:.88,emissive:0x03101e,emissiveIntensity:.23});
-  const earth=new THREE.Mesh(new THREE.SphereGeometry(.63,48,32),earthMaterial);earth.position.set(-8.8,-1.7,-20);scene.add(earth);
-  const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(.685,36,24),new THREE.MeshBasicMaterial({color:0x51b7ff,transparent:true,opacity:.16,side:THREE.BackSide}));atmosphere.position.copy(earth.position);scene.add(atmosphere);
+  const earth=new THREE.Mesh(new THREE.SphereGeometry(.83,64,48),earthMaterial);earth.position.set(5.6,-1.25,-14);scene.add(earth);
+  const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(.91,48,32),new THREE.MeshBasicMaterial({color:0x51b7ff,transparent:true,opacity:.26,side:THREE.BackSide}));atmosphere.position.copy(earth.position);scene.add(atmosphere);
+  const earthLight=new THREE.DirectionalLight(0xc8e9ff,2.0);earthLight.position.set(6,1,4);scene.add(earthLight);
   const solarMap=solarCorona();
   let sunSprite:THREE.Sprite|null=null;
   if(solarMap){sunSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:solarMap,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));sunSprite.position.set(19,12,-45);sunSprite.scale.set(33,33,1);scene.add(sunSprite);}
@@ -151,7 +152,7 @@ export default function Voyager3DScene({className="",interactive=false,progress=
   const glow=new THREE.PointLight(0x78bfff,32,25);glow.position.set(-6,3,4);scene.add(glow);
   const light=new THREE.PointLight(0xffd99f,5,15);light.position.set(1.4,0,2);scene.add(light);
   const progressOrb=new THREE.Mesh(new THREE.SphereGeometry(.10,12,12),new THREE.MeshBasicMaterial({color:0xffdda1}));scene.add(progressOrb);
-  const resize=()=>{if(disposed)return;const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);camera.aspect=w/h;camera.fov=w<600?54:40;camera.updateProjectionMatrix();renderer.setSize(w,h,false);};
+  const resize=()=>{if(disposed)return;const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);camera.aspect=w/h;camera.fov=w<600?57:40;earth.position.set(w<650?4.0:5.6,w<650?-.8:-1.25,w<650?-10:-14);atmosphere.position.copy(earth.position);camera.updateProjectionMatrix();renderer.setSize(w,h,false);};
   const observer=new ResizeObserver(resize);observer.observe(host);resize();
   let pageScroll=0;const trackScroll=()=>{const max=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);pageScroll=Math.min(1,Math.max(0,window.scrollY/max));};
   if(!interactive){window.addEventListener("scroll",trackScroll,{passive:true});trackScroll();}
