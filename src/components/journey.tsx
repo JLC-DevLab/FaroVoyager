@@ -42,14 +42,15 @@ export default function Journey(){
    {mode==="explore"&&<section className="explorer-ui" aria-label="Control de exploración espacial">
      <div className="explorer-eyebrow">FARO VOYAGER / EXPLORER 3D</div>
      <h1>El universo es tuyo.</h1>
-     <p>Gira la cámara, descubre la Tierra y acércate a la sonda que viaja hacia las estrellas.</p>
+     <p>Explora Voyager 1 en el espacio profundo. La Tierra es ya un diminuto punto azul y el Sol, una estrella lejana.</p>
      <div className="explorer-focus" role="group" aria-label="Objeto de enfoque">
        <button className={focus==="voyager"?"active":""} onClick={()=>setFocus("voyager")} aria-pressed={focus==="voyager"}>VOYAGER 1</button>
        <button className={focus==="earth"?"active":""} onClick={()=>setFocus("earth")} aria-pressed={focus==="earth"}>TIERRA</button>
        <button className={focus==="sun"?"active":""} onClick={()=>setFocus("sun")} aria-pressed={focus==="sun"}>SOL</button>
      </div>
      <div className="explorer-hint">↻ ARRASTRA PARA ORBITAR <span>·</span> ± RUEDA O PINZA PARA ZOOM <span>·</span> DOS DEDOS EN MÓVIL</div>
-     <div className="explorer-object-label">{focus==="voyager"?"SONDA INTERESTELAR · LANZAMIENTO 1977":focus==="earth"?"PLANETA TIERRA · ORIGEN DE LA MISIÓN":"SOL · ESTRELLA DEL SISTEMA SOLAR"}</div>
+     <div className="explorer-object-label">{focus==="voyager"?"SONDA INTERESTELAR · LANZAMIENTO 1977":focus==="earth"?"PALE BLUE DOT · UN PUNTO AZUL EN LA OSCURIDAD":"SOL · UNA ESTRELLA BRILLANTE Y LEJANA"}</div>
+     <small className="explorer-scale-note">VISTA ARTÍSTICA · SEPARACIONES VISUALES NO A ESCALA · DISTANCIAS CIENTÍFICAS NASA/JPL</small>
    </section>}
    {mode!=="explore"&&<main className="journey-stage" aria-live="polite">
      <div key={act} className="journey-story">
